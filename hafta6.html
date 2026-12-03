@@ -43,6 +43,8 @@ canvas.gc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 .btn{font-family:'VT323';font-size:20px;background:var(--sky);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.5);padding:4px 11px;cursor:pointer;text-decoration:none;display:inline-block}
 .btn.g{background:var(--gold)}.btn.x{background:#cfcac2}.btn.w{background:var(--wa)}
 .btn.opt{background:var(--paper);text-align:left}
+.box.pair{max-height:90%;overflow-y:auto;bottom:4%;padding:10px}.box.pair .q{font-size:clamp(19px,5vw,23px);margin-bottom:2px}.box.pair .row{gap:5px;margin-top:5px}.box .who{font-family:'Pixelify Sans';font-size:12px;letter-spacing:.14em;color:var(--sky);margin:10px 0 -2px}
+.box.pair .btn.opt{font-size:16.5px;line-height:1.05;padding:3px 7px;box-shadow:2px 2px 0 rgba(0,0,0,.5);border-width:2px}.btn.opt.sel{background:var(--gold);transform:translate(2px,2px);box-shadow:1px 1px 0 rgba(0,0,0,.5)}.btn[disabled]{opacity:.5}
 .err{color:var(--red);font-size:19px;min-height:20px;margin-top:4px}
 .card{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:28px;background:rgba(11,9,14,.72);text-shadow:0 1px 3px rgba(0,0,0,.8);transition:opacity .8s}
 .card.gone{opacity:0;pointer-events:none}
@@ -117,6 +119,20 @@ function ask({key, label, q, opts, text = false, ph = 'Cevabın...'}){
     const done = v => { A[key] = v; closeBox(); dim(false); res(v); };
     b.querySelectorAll('[data-v]').forEach(x => x.onclick = () => { beep(520, .05); done(x.dataset.v); });
     const ok = b.querySelector('[data-ok]'); if(ok) ok.onclick = () => { const v = b.querySelector('textarea').value.trim(); if(v) done(v); else b.querySelector('textarea').focus(); };
+  });
+}
+
+function askPair({label, q, k1, k2, o1, o2}){
+  return new Promise(res => { closeBox(); dim(true);
+    const b = document.createElement('div'); b.className = 'box pair';
+    const grp = (who, key, opts) => `<div class="who">${who}</div><div class="row" data-g="${key}">${opts.map(o => `<button class="btn opt" data-v="${o}">${o}</button>`).join('')}</div>`;
+    b.innerHTML = `<div class="k">${label}</div><div class="q">${q}</div>${grp('ÖMÜR', k1, o1)}${grp('YUSUF', k2, o2)}
+      <div class="row" style="justify-content:flex-end"><button class="btn g" data-ok disabled>İkisini de seç</button></div>`;
+    $('stage').appendChild(b); const sel = {}, ok = b.querySelector('[data-ok]');
+    b.querySelectorAll('[data-g]').forEach(g => g.querySelectorAll('[data-v]').forEach(x => x.onclick = () => { beep(520, .05);
+      g.querySelectorAll('[data-v]').forEach(y => y.classList.toggle('sel', y === x)); sel[g.dataset.g] = x.dataset.v;
+      const n = Object.keys(sel).length; ok.disabled = n < 2; ok.textContent = n < 2 ? 'İkisini de seç' : 'Devam'; }));
+    ok.onclick = () => { if(Object.keys(sel).length < 2) return; Object.assign(A, sel); closeBox(); dim(false); res(sel); };
   });
 }
 async function countdown(){ for(const n of ['3', '2', '1']){ flash(n); beep(440, .08); await sleep(800); } flash('Başla!'); beep(880, .15); await sleep(300); }
@@ -312,8 +328,8 @@ function gameDiff(){
 }
 
 /* ---------- kayıt ---------- */
-const L = {s1:'Issız ada', g1:'Oyun · Vapuru yanaştır', w1:'Şifre · Çocukluk fotoğrafının yılı', s2:'Yusuf esnaf olsa', g2:'Oyun · Çay ocağı hafızası', s3:'Altıyol boğasına lakap',
-  w2:'WhatsApp · 60 saniye kırmızı', g3:'Oyun · Martı avı', s4:'Hangisi daha olası', g4:'Oyun · 7 farkı bul', s5:'En çok sinir bozan'};
+const L = {z19o:'2019 yazı · Ömür', z19y:'2019 yazı · Yusuf', g1:'Oyun · Vapuru yanaştır', w1:'Şifre · Çocukluk fotoğrafının yılı', s2:'Yusuf Kadıköy esnafı olsa', g2:'Oyun · Çay ocağı hafızası',
+  w2:'WhatsApp · 60 saniye kırmızı', g3:'Oyun · Martı avı', z30o:'2030 akşamı · Ömür', z30y:'2030 akşamı · Yusuf', g4:'Oyun · 7 farkı bul'};
 async function save(){
   const ozet = Object.keys(A).map(k => (L[k] || k) + '\n' + A[k]).join('\n\n');
   try{ if(window.SCRIPT_URL) await fetch(window.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({unvan:'Oyun Gecesi', diger:A, ozet})}); return true; }catch(e){ return false; }
@@ -328,20 +344,22 @@ async function main(){
     <div class="warn"><b>Başlamadan önce</b>Oyunun ilerlemesi için Yusuf'un sana 60 saniye içinde cevap vermesi gereken görevler var. O yüzden önce Yusuf'a yaz, müsait mi diye sor. "Buradayım" derse başla.</div>
     <a class="btn w" href="${WA('Oyun Gecesi\'ni oynayacağım. Şu an müsait misin? Bana anlık cevap vermen gerekecek.')}" target="_blank" rel="noopener">Yusuf'a müsait misin diye sor</a>`, 'Başla');
 
-  await ask({key:'s1', label:'ISINMA', q:'Yusuf\'la ıssız bir adaya düştünüz. Yanına tek bir şey alabiliyorsun:', opts:['Çaydanlık', 'Powerbank', 'Kulaklık, Yusuf konuşmasın diye', 'Simit, martılarla pazarlık için'], text:true});
+  await askPair({label:'ZAMAN MAKİNESİ · 2019', q:'Yıl 2019, bir yaz günü. İkiniz de şu an ne yapıyorsunuz?', k1:'z19o', k2:'z19y',
+    o1:['Yurt dışı seyahatinde', 'Evde keyif yapıyor', 'Sıcak bir yerlerde tatilde', 'Bodrum\'da şezlong kapmaya çalışıyor', 'Moda sahilinde çekirdek çitliyor', 'Dizi izlerken uyuyakalmış'],
+    o2:['Yunanistan\'da mülteci kampında', 'Ankara\'da bir kafede çalışıyor', 'Arkadaşlarıyla vakit geçiriyor', 'Dolmuşta oturacak yer bakıyor', 'Vantilatörün önünden ayrılmıyor', 'Çıkıyorum deyip iki saat sonra çıkıyor']});
 
   await intro('Vapuru Yanaştır', 'OYUN 1 / 4', 'Vapur iskelenin önünden geçip duruyor. Ekrana dokunduğun an durur. Sarı iki çizginin arasında durursa yanaşır.<br><br>Üst üste 3 kere yanaştırman lazım. Her seferinde vapur hızlanıyor. Bir kere kaçırırsan seri sıfırlanır.', IMG.sea);
   await countdown(); await gameFerry(); await sleep(400);
 
   await yearTask();
 
-  await ask({key:'s2', label:'ARA SORU', q:'Yusuf bir Kadıköy esnafı olsaydı ne satardı?', opts:['Bozuk saat tamircisi', 'Midyeci'], text:true});
+  await ask({key:'s2', label:'ARA SORU', q:'Yusuf bir Kadıköy esnafı olsaydı ne iş yapardı?', opts:['Bozuk saat tamircisi', 'Midyeci'], text:true});
+
 
   await intro('Çay Ocağı Hafızası', 'OYUN 2 / 4', 'Dört kare sırayla yanacak. Aynı sırayla sen dokun. Her turda bir tane eklenir ve hızlanır.<br><br>8\'lik seriyi tamamlarsan kazanırsın. Tek bir hata yaparsan en baştan başlarsın.', IMG.table);
   await countdown(); await gameSimon(); await sleep(400);
 
   bg(IMG.table);
-  await ask({key:'s3', label:'ARA SORU', q:'Altıyol\'daki boğanın bir adı yok. Ona bir lakap koy:', text:true, ph:'Boğanın yeni adı...'});
 
   const w2 = await waTask({label:'60 SANİYE', q:'60 saniye', s:'Hemen etrafında kırmızı bir şey bul, fotoğrafını çek ve Yusuf\'a gönder. Fotoğraf gelince Yusuf sana bir kelime yollayacak.',
     link:WA('60 saniye görevi. Fotoğraf geliyor:'), linkTxt:'Yusuf\'a yaz', code:'95cb92c6', timer:60});
@@ -350,14 +368,15 @@ async function main(){
   await intro('Martı Avı', 'OYUN 3 / 4', 'Martılar simitleri çalıyor. 25 saniyede en az 18 martıya dokun.<br><br>Gri güvercinlere dokunma, her biri 2 puan götürür.', IMG.sky);
   await gameGulls(); await sleep(300);
 
-  await ask({key:'s4', label:'ARA SORU', q:'Hangisi daha olası?', opts:['Yusuf\'un bir yere tam vaktinde gelmesi', 'Bir martının çaldığı simidi geri getirmesi', 'İkisi de aynı ihtimal']});
+  await askPair({label:'ZAMAN MAKİNESİ · 2030', q:'Yıl 2030, bir akşam. İkiniz de ne yapıyorsunuz?', k1:'z30o', k2:'z30y',
+    o1:['Yusuf\'a akşam yemeği için alışverişte', 'Yusuf\'la beraber mutfakta, yemeği yakıyorlar', 'Kendi hukuk bürosunda geç saate kadar çalışıyor', 'Yurt dışında yaşıyor', 'Moda\'da arkadaşlarıyla yemekte', 'Evde keyif yapıyor, kimseye cevap vermiyor'],
+    o2:['Sofrayı kurmuş, Ömür\'ü bekliyor', 'Ömür\'ün yemeğini övüyor, bulaşık ona kaldı', 'Helsinki\'de tek başına makarna yapıyor', 'İstanbul\'a dönmüş, kendi kafesini açmış', 'Ömür\'e yıllar sonra Nasılsın yazıp siliyor', 'Hâlâ Ömür\'e oyun yapıyor']});
 
   await intro('7 Farkı Bul', 'OYUN 4 / 4', 'Üstte asıl resim, altta Yusuf\'un elinden geçmiş hâli. Aralarında 7 fark var. 90 saniyede hepsini bul, farkı gördüğün yere dokun.<br><br>Her yanlış dokunuş 5 saniye götürür.', IMG.table);
   await gameDiff(); await sleep(300);
 
   bg(IMG.sea);
 
-  await ask({key:'s5', label:'SON SORU', q:'Bu gece en çok hangisi sinirini bozdu?', opts:['Vapur', 'Hafıza oyunu', 'Martılar', 'Güvercinler', 'Yusuf']});
 
   const ok = await save();
   const line = (n, v) => `<li>${n}: <span>${v}</span></li>`;
