@@ -455,6 +455,10 @@ async function save(){
 /* ---------- akış ---------- */
 async function intro(title, sub, how, bgsrc){ bg(bgsrc); await cardWait(`<h2>${sub}</h2><h1>${title}</h1><p class="m">${how}</p>`, 'Hazırım'); }
 async function main(){
+  const T = (location.search.match(/oyun=(\w+)/) || [])[1];
+  if(T){ const G = {vapur:[gameFerry, IMG.kk], hafiza:[gameSimon, IMG.table], marti:[gameGulls, IMG.sky], fark:[gameDiff, IMG.table], orgu:[gameWool, IMG.table]}[T];
+    if(G){ bg(G[1]); $('card').classList.add('gone'); if(T === 'vapur' || T === 'hafiza') await countdown(); await G[0]();
+      card(`<h2>DENEME</h2><h1>Bitti</h1><p class="m">Bu deneme modu, sonuç kaydedilmedi.</p><a class="btn g" href="?oyun=${T}">Tekrar</a>`); return; } }
   bg(IMG.kk);
   await cardWait(`<h2>HAFTA 4</h2><h1>Oyun Gecesi</h1><p>Bu bölüm sadece eğlence.</p>
     <p class="m">Beş oyun var ve hepsi zor. Bir de şifreli bir kapı ve bir WhatsApp görevi var.</p>
