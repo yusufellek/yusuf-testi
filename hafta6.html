@@ -290,7 +290,7 @@ async function main(){
 
   await yearTask();
 
-  await ask({key:'s2', label:'ARA SORU', q:'Yusuf bir Kadıköy esnafı olsaydı ne satardı?', opts:['Bozuk saat tamircisi', 'Kitaplarını satmaya kıyamayan sahaf', 'Midyeci', 'Kimsenin anlamadığı el yapımı oyunlar'], text:true});
+  await ask({key:'s2', label:'ARA SORU', q:'Yusuf bir Kadıköy esnafı olsaydı ne satardı?', opts:['Bozuk saat tamircisi', 'Midyeci'], text:true});
 
   await intro('Çay Ocağı Hafızası', 'OYUN 2 / 3', 'Dört kare sırayla yanacak. Aynı sırayla sen dokun. Her turda bir tane eklenir ve hızlanır.<br><br>8\'lik seriyi tamamlarsan kazanırsın. Tek bir hata yaparsan en baştan başlarsın.', IMG.table);
   await countdown(); await gameSimon(); await sleep(400);
