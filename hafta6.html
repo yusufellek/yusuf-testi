@@ -80,7 +80,7 @@ canvas.gc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixel
 .wpic img,.wpic canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 .wthr{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
 .wtray{position:absolute;top:61.6%;left:4%;right:4%;height:6.4%;display:flex;gap:1.2%;justify-content:center;z-index:2}
-.slot{flex:0 0 12.4%;background:rgba(255,255,255,.22);border-radius:10px;position:relative;display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.slot{flex:1 1 0;max-width:12.4%;background:rgba(255,255,255,.22);border-radius:10px;position:relative;display:flex;align-items:flex-end;justify-content:center;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
 .slot svg{width:82%;margin-bottom:12%;filter:drop-shadow(0 2px 1px rgba(0,0,0,.3))}
 .slot .n{position:absolute;bottom:-34%;left:0;right:0;text-align:center;font-family:'Pixelify Sans';font-weight:700;font-size:17px;color:#fff;text-shadow:2px 0 0 #2a2b5a,-2px 0 0 #2a2b5a,0 2px 0 #2a2b5a,0 -2px 0 #2a2b5a}
 .slot.pop svg{animation:spop .33s forwards}@keyframes spop{to{transform:scale(1.35) translateY(-20%);opacity:0}}
@@ -376,19 +376,20 @@ function gameWool(){
     const NC = 8;
     // en alt satırı imleçten sağa tara; bulamazsa yeni tur (baştan)
     function scan(C, c, cur){ for(let x = cur; x < WN; x++) if(C[x].length && C[x][0] === c) return x; for(let x = 0; x < Math.min(cur, WN); x++) if(C[x].length && C[x][0] === c) return x; return -1; }
-    function genBoard(){ const R = rng(2412), C = mkCols(); let total = WN*WN; const S = [];
-      const sim = (c, cap) => { const D = C.map(col => col.slice()); let cur = 0, got = 0; while(got < cap){ const i = scan(D, c, cur); if(i < 0) break; D[i].shift(); cur = i + 1; got++; } return got; };
-      while(total > 0){ const cs = [...new Set(C.filter(col => col.length).map(col => col[0]))];
-        const cap = 26 + Math.floor(R()*16);
-        const opts = cs.map(c => [c, sim(c, cap)]).sort((p, q) => q[1] - p[1]);
-        const good = opts.filter(o => o[1] >= Math.min(14, opts[0][1]));
-        const c = good[Math.floor(R()*Math.min(good.length, 2))][0];
-        let cur = 0, got = 0; while(got < cap){ const i = scan(C, c, cur); if(i < 0) break; C[i].shift(); cur = i + 1; got++; total--; }
-        let pj = -1; if(got < 14){ for(let k = S.length - 1; k >= Math.max(0, S.length - 20); k--) if(S[k].c === c){ pj = k; break; } }
-        if(pj >= 0) S[pj].n += got; else if(S.length && S[S.length - 1].c === c) S[S.length - 1].n += got; else S.push({c, n:got}); }
+    function genBoard(){ const C = mkCols(); const cnt = {}; C.flat().forEach(c => cnt[c] = (cnt[c] || 0) + 1);
+      // her renk ~60'lık eşit parçalara bölünür (60'tan az olan renk tek makara)
+      const chunks = {}; for(const c in cnt){ const n = cnt[c], k = Math.max(1, Math.round(n/60)), b = Math.floor(n/k), r = n % k; chunks[c] = Array.from({length:k}, (_, i) => b + (i < r ? 1 : 0)); }
+      const S = []; let act = [];
+      while(C.some(c => c.length)){ let any = false;
+        for(const a of act){ while(a.got < a.need){ const x = scan(C, a.c, a.cur); if(x < 0) break; C[x].shift(); a.cur = x + 1; a.got++; any = true; } }
+        act = act.filter(a => a.got < a.need); if(any) continue;
+        const bot = [...new Set(C.filter(c => c.length).map(c => c[0]))].filter(c => !act.some(a => a.c === c) && chunks[c].length);
+        if(!bot.length) break;
+        bot.sort((p, q) => C.filter(c => c[0] === q).length - C.filter(c => c[0] === p).length);
+        const c = bot[0], n = chunks[c].shift(); S.push({c, n}); act.push({c, need:n, got:0, cur:0}); }
       const B = Array.from({length:NC}, () => []); S.forEach((sp, i) => B[i % NC].push(sp)); return B; }
     let cols, B, slots, off, thr, iv, raf2, state, NS, sprites = {}, cs = 0, stuckT = 0;
-    function reset(){ cols = mkCols(); B = genBoard(); NS = fails >= 2 ? 8 : 7; slots = Array(NS).fill(null); off = Array(WN).fill(0); thr = []; state = 'play'; stuckT = 0; drawBoard(); drawTray(); }
+    function reset(){ cols = mkCols(); B = genBoard(); NS = fails >= 2 ? 9 : 8; slots = Array(NS).fill(null); off = Array(WN).fill(0); thr = []; state = 'play'; stuckT = 0; drawBoard(); drawTray(); }
     function drawBoard(){ board.innerHTML = '';
       B.forEach((col, x) => { const d = document.createElement('div'); d.className = 'wcol';
         for(let k = 0; k < 4; k++){ const t = document.createElement('div'); t.className = 'wtile'; const sp = col[k];
@@ -500,7 +501,7 @@ async function main(){
   await intro('7 Farkı Bul', 'OYUN 4 / 5', 'Üstte asıl resim, altta Yusuf\'un elinden geçmiş hâli. Aralarında 7 fark var. Farkı gördüğün yere dokun.<br><br>Süre yok, acele etme. 3 dakika geçince ipucu hakkın açılır.', IMG.table);
   await gameDiff(); await sleep(300);
 
-  await intro('Örgüyü Sök', 'OYUN 5 / 5', 'Resim örgüyle kaplanmış. Alttaki makaralardan birine dokun, rafa çıksın. Raftaki makara resmin en alt sırasındaki kendi rengindeki ilmekleri çekip toplar, üstteki ilmekler aşağı düşer.<br><br>Her sütunun sadece en üstteki makarasını alabilirsin. Rafta 7 yer var; raf dolar ve hiçbir makara ilmek çekemezse düğüm olur. Örgünün altında bir resim saklı.', IMG.table);
+  await intro('Örgüyü Sök', 'OYUN 5 / 5', 'Resim örgüyle kaplanmış. Alttaki makaralardan birine dokun, rafa çıksın. Raftaki makara resmin en alt sırasındaki kendi rengindeki ilmekleri çekip toplar, üstteki ilmekler aşağı düşer.<br><br>Her sütunun sadece en üstteki makarasını alabilirsin. Rafta 8 yer var; raf dolar ve hiçbir makara ilmek çekemezse düğüm olur. Örgünün altında bir resim saklı.', IMG.table);
   await gameWool(); await sleep(300);
 
   bg(IMG.kk);
