@@ -137,6 +137,35 @@ function waTask({label, q, tw, s, link, linkTxt = "WhatsApp'ı aç", code, input
   });
 }
 
+
+/* ---------- fotoğraf yılı ---------- */
+const YK = 0x5a5a, YEAR = (23943 ^ YK);
+function yearTask(){
+  return new Promise(res => { closeBox(); dim(true);
+    const b = document.createElement('div'); b.className = 'box wa';
+    b.innerHTML = `<div class="k">ŞİFRE · ÇOCUKLUK FOTOĞRAFI</div><div class="q">Kapının şifresi bir yıl.</div>
+      <div class="s">2 Aralık'ta Yusuf sana çocukluğundan bir fotoğraf gönderdi. O fotoğraf hangi yıla ait? Doğru yıl kapıyı açar.</div>
+      <div class="tw" id="yh">5 tahmin hakkın var. Her yanlışta ipucu alacaksın.</div>
+      <div class="row"><input id="wi" inputmode="numeric" maxlength="4" placeholder="Yıl, örneğin 2005" autocomplete="off"></div>
+      <div class="err" id="we"></div>
+      <div class="row" style="justify-content:space-between"><a class="btn w" id="jk" href="${WA("2 Aralık'ta attığın çocukluk fotoğrafı hangi yıldan? Joker kullanıyorum.")}" target="_blank" rel="noopener" style="visibility:hidden">Joker: Yusuf'a sor</a><button class="btn g" id="wok">Tahmin et</button></div>`;
+    $('stage').appendChild(b);
+    const t0 = Date.now(), G = []; let joker = false;
+    b.querySelector('#jk').onclick = () => { joker = true; $('yh').textContent = 'Joker kullandın. Yusuf\'un söylediği yılı yaz.'; };
+    b.querySelector('#wok').onclick = () => { if(!joker && G.length >= 5){ $('we').textContent = 'Önce jokeri kullan.'; return; } const v = parseInt(b.querySelector('#wi').value, 10); if(!(v > 1900 && v < 2030)){ $('we').textContent = 'Dört haneli bir yıl yaz.'; return; }
+      G.push(v); b.querySelector('#wi').value = '';
+      if(v === YEAR){ good(); closeBox(); dim(false); A.w1 = `${joker ? 'Joker ile buldu' : G.length + '. tahminde buldu'} · tahminler: ${G.join(', ')}`; res(); return; }
+      bad(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+      const d = Math.abs(v - YEAR), dir = v > YEAR ? 'Daha eski.' : 'Daha yeni.';
+      const heat = d <= 1 ? 'Çok yakın!' : d <= 3 ? 'Yaklaştın.' : d <= 7 ? 'Biraz uzak.' : 'Çok uzak.';
+      const left = 5 - G.length;
+      $('we').textContent = `${v}: ${dir} ${heat}`;
+      if(!joker) $('yh').textContent = left > 0 ? `${left} tahmin hakkın kaldı.` : 'Hakların bitti. Jokeri kullan, Yusuf\'a sor.';
+      if(G.length >= 3) $('jk').style.visibility = 'visible';
+    };
+  });
+}
+
 /* ---------- oyun 1: vapuru yanaştır ---------- */
 const gc = $('gc'), cx = gc.getContext('2d'); cx.imageSmoothingEnabled = false;
 let raf = 0, onTap = null;
@@ -240,7 +269,7 @@ function gameGulls(){
 }
 
 /* ---------- kayıt ---------- */
-const L = {s1:'Issız ada', g1:'Oyun · Vapuru yanaştır', w1:'WhatsApp · Şifreli kapı', s2:'Yusuf esnaf olsa', g2:'Oyun · Çay ocağı hafızası', s3:'Altıyol boğasına lakap',
+const L = {s1:'Issız ada', g1:'Oyun · Vapuru yanaştır', w1:'Şifre · Çocukluk fotoğrafının yılı', s2:'Yusuf esnaf olsa', g2:'Oyun · Çay ocağı hafızası', s3:'Altıyol boğasına lakap',
   w2:'WhatsApp · 60 saniye kırmızı', g3:'Oyun · Martı avı', s4:'Hangisi daha olası', w3:'WhatsApp · Tekerleme puanı', s5:'En çok sinir bozan'};
 async function save(){
   const ozet = Object.keys(A).map(k => (L[k] || k) + '\n' + A[k]).join('\n\n');
@@ -252,16 +281,14 @@ async function intro(title, sub, how, bgsrc){ bg(bgsrc); await cardWait(`<h2>${s
 async function main(){
   bg(IMG.sea);
   await cardWait(`<h2>HAFTA 5</h2><h1>Oyun Gecesi</h1><p>Bu bölüm sadece eğlence.</p>
-    <p class="m">Üç oyun var ve üçü de zor. Bir de üç WhatsApp görevi var. Onlar için Yusuf'a anlık yazman gerekecek, telefonun yanında olsun.</p>`, 'Başla');
+    <p class="m">Üç oyun var ve üçü de zor. Bir de şifreli bir kapı ve WhatsApp görevleri var. Onlar için Yusuf'a anlık yazman gerekecek, telefonun yanında olsun.</p>`, 'Başla');
 
   await ask({key:'s1', label:'ISINMA', q:'Yusuf\'la ıssız bir adaya düştünüz. Yanına tek bir şey alabiliyorsun:', opts:['Çaydanlık', 'Powerbank', 'Kulaklık, Yusuf konuşmasın diye', 'Simit, martılarla pazarlık için'], text:true});
 
   await intro('Vapuru Yanaştır', 'OYUN 1 / 3', 'Vapur iskelenin önünden geçip duruyor. Ekrana dokunduğun an durur. Sarı iki çizginin arasında durursa yanaşır.<br><br>Üst üste 3 kere yanaştırman lazım. Her seferinde vapur hızlanıyor. Bir kere kaçırırsan seri sıfırlanır.', IMG.sea);
   await countdown(); await gameFerry(); await sleep(400);
 
-  const w1 = await waTask({label:'1 / 3', q:'Şifreli kapı', s:'Bir sonraki bölümün kapısı kilitli. Şifreyi sadece Yusuf biliyor ama doğrudan söylemeyecek, sana bir bilmece gönderecek. Bilmecenin cevabı şifre.',
-    tw:'Yusuf\'a şunu yaz: "Kapının şifresi ne?"', link:WA('Kapının şifresi ne?'), linkTxt:'Yusuf\'a yaz', code:'11adaba9', input:'Şifre'});
-  A.w1 = `${w1.tries} denemede çözdü · ${w1.sec} sn`;
+  await yearTask();
 
   await ask({key:'s2', label:'ARA SORU', q:'Yusuf bir Kadıköy esnafı olsaydı ne satardı?', opts:['Bozuk saat tamircisi', 'Kitaplarını satmaya kıyamayan sahaf', 'Midyeci', 'Kimsenin anlamadığı el yapımı oyunlar'], text:true});
 
@@ -271,7 +298,7 @@ async function main(){
   bg(IMG.table);
   await ask({key:'s3', label:'ARA SORU', q:'Altıyol\'daki boğanın bir adı yok. Ona bir lakap koy:', text:true, ph:'Boğanın yeni adı...'});
 
-  const w2 = await waTask({label:'2 / 3', q:'60 saniye', s:'Hemen etrafında kırmızı bir şey bul, fotoğrafını çek ve Yusuf\'a gönder. Fotoğraf gelince Yusuf sana bir kelime yollayacak.',
+  const w2 = await waTask({label:'1 / 2', q:'60 saniye', s:'Hemen etrafında kırmızı bir şey bul, fotoğrafını çek ve Yusuf\'a gönder. Fotoğraf gelince Yusuf sana bir kelime yollayacak.',
     link:WA('60 saniye görevi. Fotoğraf geliyor:'), linkTxt:'Yusuf\'a yaz', code:'95cb92c6', timer:60});
   A.w2 = w2.sec <= 60 ? `${w2.sec} saniyede yetişti` : `Süre aşıldı · ${w2.sec} sn`;
 
@@ -281,7 +308,7 @@ async function main(){
   await ask({key:'s4', label:'ARA SORU', q:'Hangisi daha olası?', opts:['Yusuf\'un bir yere tam vaktinde gelmesi', 'Bir martının çaldığı simidi geri getirmesi', 'İkisi de aynı ihtimal']});
 
   bg(IMG.sea);
-  const w3 = await waTask({label:'3 / 3', q:'Tekerleme', s:'Yusuf\'a sesli mesaj at ve bunu tek nefeste, takılmadan söyle. Yusuf dinleyip sana 1 ile 10 arası puan verecek.',
+  const w3 = await waTask({label:'2 / 2', q:'Tekerleme', s:'Yusuf\'a sesli mesaj at ve bunu tek nefeste, takılmadan söyle. Yusuf dinleyip sana 1 ile 10 arası puan verecek.',
     tw:'Bir berber bir berbere "Gel beraber bir berber dükkânı açalım" demiş.', link:WA('Tekerleme geliyor, dinle ve puan ver:'), linkTxt:'Yusuf\'a yaz', input:'Yusuf\'un verdiği puan', numeric:true});
   A.w3 = `${w3.v} / 10`; SC.tek = w3.v;
 
