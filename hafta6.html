@@ -377,11 +377,15 @@ function gameWool(){
     // en alt satırı imleçten sağa tara; bulamazsa yeni tur (baştan)
     function scan(C, c, cur){ for(let x = cur; x < WN; x++) if(C[x].length && C[x][0] === c) return x; for(let x = 0; x < Math.min(cur, WN); x++) if(C[x].length && C[x][0] === c) return x; return -1; }
     function genBoard(){ const R = rng(2412), C = mkCols(); let total = WN*WN; const S = [];
-      while(total > 0){ const cnt = {}; C.forEach(col => { if(col.length) cnt[col[0]] = (cnt[col[0]] || 0) + 1; });
-        const cs = Object.keys(cnt).map(Number).sort((a, b) => cnt[b] - cnt[a]); const c = cs[R() < .6 || cs.length < 2 ? 0 : 1];
-        const cap = 30 + Math.floor(R()*18); let got = 0;
-        let cur = 0; while(got < cap){ const i = scan(C, c, cur); if(i < 0) break; C[i].shift(); cur = i + 1; got++; total--; }
-        if(got < 6 && S.length && S[S.length - 1].c === c) S[S.length - 1].n += got; else S.push({c, n:got}); }
+      const sim = (c, cap) => { const D = C.map(col => col.slice()); let cur = 0, got = 0; while(got < cap){ const i = scan(D, c, cur); if(i < 0) break; D[i].shift(); cur = i + 1; got++; } return got; };
+      while(total > 0){ const cs = [...new Set(C.filter(col => col.length).map(col => col[0]))];
+        const cap = 26 + Math.floor(R()*16);
+        const opts = cs.map(c => [c, sim(c, cap)]).sort((p, q) => q[1] - p[1]);
+        const good = opts.filter(o => o[1] >= Math.min(14, opts[0][1]));
+        const c = good[Math.floor(R()*Math.min(good.length, 2))][0];
+        let cur = 0, got = 0; while(got < cap){ const i = scan(C, c, cur); if(i < 0) break; C[i].shift(); cur = i + 1; got++; total--; }
+        let pj = -1; if(got < 14){ for(let k = S.length - 1; k >= Math.max(0, S.length - 20); k--) if(S[k].c === c){ pj = k; break; } }
+        if(pj >= 0) S[pj].n += got; else if(S.length && S[S.length - 1].c === c) S[S.length - 1].n += got; else S.push({c, n:got}); }
       const B = Array.from({length:NC}, () => []); S.forEach((sp, i) => B[i % NC].push(sp)); return B; }
     let cols, B, slots, off, thr, iv, raf2, state, NS, sprites = {}, cs = 0, stuckT = 0;
     function reset(){ cols = mkCols(); B = genBoard(); NS = fails >= 2 ? 8 : 7; slots = Array(NS).fill(null); off = Array(WN).fill(0); thr = []; state = 'play'; stuckT = 0; drawBoard(); drawTray(); }
@@ -397,7 +401,7 @@ function gameWool(){
     function pick(x){ if(state !== 'play') return; const i = slots.findIndex(s => !s); if(i < 0){ bad(); tray.classList.remove('shake'); void tray.offsetWidth; tray.classList.add('shake'); return; }
       const sp = B[x].shift(); slots[i] = {c:sp.c, need:sp.n, got:0, cur:0}; beep(600, .05); drawBoard(); drawTray(); }
     function tick(){ if(state !== 'play') return; let any = false;
-      for(let rep = 0; rep < 2; rep++) slots.forEach((s, si) => { if(!s || s.done || s.got >= s.need) return;
+      for(let rep = 0; rep < 1; rep++) slots.forEach((s, si) => { if(!s || s.done || s.got >= s.need) return;
         const x = scan(cols, s.c, s.cur || 0); if(x < 0) return;
         cols[x].shift(); off[x] += 1; s.cur = x + 1; s.got++; any = true; if(rep === 0) thr.push({si, x, c:s.c, t:performance.now()});
         const n = s.el && s.el.querySelector('.n'); if(n) n.textContent = s.need - s.got;
@@ -438,7 +442,7 @@ function gameWool(){
         c.querySelector('#again').onclick = () => { c.classList.add('gone'); r(false); }; const q = c.querySelector('#quit'); if(q) q.onclick = () => { c.classList.add('gone'); r(true); }; });
       if(giveUp){ W.classList.remove('on'); SC.wool = 0; A.g5 = `Pes etti · ${fails} kayıp, kalan ilmek ${cols.reduce((a, c) => a + c.length, 0)}`; res(false); return; }
       start(); }
-    function start(){ reset(); W.classList.add('on'); requestAnimationFrame(() => { fit(wc); fit(wt); makeSprites(); iv = setInterval(tick, 34); raf2 = requestAnimationFrame(render); }); }
+    function start(){ reset(); W.classList.add('on'); requestAnimationFrame(() => { fit(wc); fit(wt); makeSprites(); iv = setInterval(tick, 55); raf2 = requestAnimationFrame(render); }); }
     window.__wool = () => ({B:B.map(c => c.map(s => s.c)), slots:slots.map(s => s && [s.c, s.need - s.got]), bottoms:cols.map(c => c.length ? c[0] : -1), state});
     start();
   });
