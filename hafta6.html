@@ -1,0 +1,301 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Oyun Gecesi · Bu her neyse</title>
+<script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+:root{--ink:#16120f;--paper:#f6efdc;--gold:#f3c94b;--sky:#cfe1f7;--muted:#b9b1c8;--wa:#25d366;--red:#e2574c}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
+html,body{margin:0;height:100%;background:#0b090e;color:var(--paper);font-family:'VT323',monospace;overflow:hidden;touch-action:manipulation}
+.stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#000}
+@supports not (aspect-ratio:9/16){.stage{width:min(100vw,56.25vh)}}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:0;transition:opacity 1s ease}
+.bg.on{opacity:1}
+canvas.gc{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;z-index:3}
+.dim{position:absolute;inset:0;background:rgba(10,8,14,.55);z-index:2;opacity:0;transition:opacity .6s;pointer-events:none}
+.dim.on{opacity:1}
+.hud{position:absolute;left:0;right:0;top:0;z-index:12;display:none;justify-content:space-between;align-items:flex-start;padding:12px 54px 0 12px;font-family:'Pixelify Sans';font-size:14px;text-shadow:2px 2px 0 #000}
+.hud.on{display:flex}
+.hud b{display:block;color:var(--gold);font-size:12px;letter-spacing:.12em}
+.hud .r{text-align:right}
+.hud .pes{display:none;margin-top:6px;font-family:'VT323';font-size:17px;background:#cfcac2;color:var(--ink);border:2px solid var(--ink);padding:1px 8px;cursor:pointer}
+.hud .pes.on{display:inline-block}
+.msg{position:absolute;left:0;right:0;top:38%;z-index:11;text-align:center;font-family:'Pixelify Sans';font-size:clamp(28px,8.5vw,42px);color:var(--gold);text-shadow:3px 3px 0 var(--ink);pointer-events:none;opacity:0}
+.msg.on{animation:pop 1s steps(6) forwards}
+.msg.bad{color:var(--red)}
+@keyframes pop{0%{opacity:0;transform:scale(.7)}20%{opacity:1;transform:scale(1.12)}75%{opacity:1}100%{opacity:0}}
+.box{position:absolute;left:4%;right:4%;bottom:6%;z-index:14;background:rgba(31,28,40,.96);border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.6);padding:12px;animation:up .35s steps(4)}
+@keyframes up{from{transform:translateY(18px);opacity:0}}
+.box .k{font-family:'Pixelify Sans';font-size:12px;color:var(--gold);letter-spacing:.08em;margin-bottom:6px}
+.box .q{font-size:clamp(21px,5.6vw,26px);line-height:1.05;margin-bottom:8px}
+.box .s{font-size:clamp(17px,4.6vw,20px);line-height:1.1;color:var(--muted);margin-bottom:6px}
+.box textarea,.box input{width:100%;font-family:'VT323';font-size:22px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:6px 8px;resize:none;outline:none;-webkit-user-select:text;user-select:text}
+.box.wa{border-color:#0d3b22}.box.wa .k{color:var(--wa)}
+.box .tw{background:rgba(255,255,255,.06);border-left:3px solid var(--gold);padding:6px 8px;margin:4px 0 8px;font-size:clamp(19px,5vw,22px);line-height:1.1}
+.box .tm{font-family:'Pixelify Sans';font-size:30px;color:var(--gold);text-align:center;margin:2px 0 4px}
+.box .tm.late{color:var(--red)}
+.box.shake{animation:sh .1s linear 4}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.btn{font-family:'VT323';font-size:20px;background:var(--sky);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.5);padding:4px 11px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn.g{background:var(--gold)}.btn.x{background:#cfcac2}.btn.w{background:var(--wa)}
+.btn.opt{background:var(--paper);text-align:left}
+.err{color:var(--red);font-size:19px;min-height:20px;margin-top:4px}
+.card{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:28px;background:rgba(11,9,14,.72);text-shadow:0 1px 3px rgba(0,0,0,.8);transition:opacity .8s}
+.card.gone{opacity:0;pointer-events:none}
+.card h1{margin:0;font-family:'Pixelify Sans';font-size:clamp(30px,9vw,42px);color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+.card h2{margin:0;font-family:'Pixelify Sans';font-size:12px;letter-spacing:.25em;color:var(--muted)}
+.card p{margin:0;font-size:clamp(20px,5.4vw,24px);line-height:1.1;max-width:420px}
+.card .m{color:var(--muted);font-size:clamp(17px,4.6vw,20px)}
+.card .big{font-family:'Pixelify Sans';font-size:clamp(70px,22vw,110px);color:var(--gold);text-shadow:4px 4px 0 var(--ink)}
+.card ul{list-style:none;margin:0;padding:0;font-size:clamp(19px,5vw,22px);text-align:left;line-height:1.25}
+.card ul li span{color:var(--gold)}
+.simon{position:absolute;left:8%;right:8%;top:22%;z-index:6;display:none;grid-template-columns:1fr 1fr;gap:12px}
+.simon.on{display:grid}
+.tile{aspect-ratio:1;border:4px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;cursor:pointer;filter:brightness(.55) saturate(.8);transition:filter .08s}
+.tile img{width:58%;image-rendering:pixelated;pointer-events:none}
+.tile.lit{filter:brightness(1.25) saturate(1.2);transform:translate(1px,1px)}
+.tile.no{pointer-events:none}
+.home{position:absolute;top:10px;right:10px;z-index:30;width:34px;height:34px;background:var(--gold);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <img class="bg" id="bgA" alt=""><img class="bg" id="bgB" alt="">
+  <div class="dim" id="dim"></div>
+  <canvas class="gc" id="gc" width="270" height="480"></canvas>
+  <div class="simon" id="simon"></div>
+  <div class="hud" id="hud"><div id="hudL"></div><div class="r"><div id="hudR"></div><button class="pes" id="pes">Pes et</button></div></div>
+  <div class="msg" id="msg"></div>
+  <a class="home" href="index.html" aria-label="Ana sayfa"><svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="4" y="0" width="1" height="1" fill="#16120f"/><rect x="3" y="1" width="3" height="1" fill="#16120f"/><rect x="2" y="2" width="5" height="1" fill="#16120f"/><rect x="1" y="3" width="7" height="1" fill="#16120f"/><rect x="2" y="4" width="5" height="5" fill="#16120f"/><rect x="4" y="6" width="1" height="3" fill="#f3c94b"/></svg></a>
+  <div class="card" id="card"></div>
+</div>
+<script>
+const IMG = {sea:'data:image/png;base64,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', table:'data:image/png;base64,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', sky:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ4AAAHgCAIAAADbnRQAAAAK5UlEQVR42u3dTYxdVQHA8XOnj6Uin8aPIIRAsLW0RbGKQKG0MqYu1J0LFy6McaOJMYaVMa6JiW6IcaGGhYlxRQRapsy0llYq2umHLQRCio1ihFpEF+46LiaZPN7XvHff/Tjnnt9vQejMmzfvnXv+99z7PuYVj/3mzQBsZsEQgFRAKiAVkApIBaQC9HpiAasKSAWkAlIBqYBUQCqGAKQCUgGpgFRAKiAVQCogFQgVvl9lS2EUwKoCUgGpgFRAKiAVkAogFZAKSAWkAlIBqYBUAKlA8H4VsKqAVEAqIBWQCiAVkApIBaQCUgGpgFQMAUgFpAJSgRDj+1UWvF8FrCogFZAKSAUSPa1P6LZ+d/Hm4S/++OBbtiJSGVvI8Hc1Q9YHYJM7KXdJ6Foqs85+tZBjKuXmvVrIK5V5ZrxayCWV+ee6Wuh+KlXNcrXgKUgIOT6vUt/uf+CaPfFCqqk0fIy0/usEQznF48+2M3W+vf+mtu7zT5fetuFJ41ylxU5a/+1IJaWZqhZiTyWeOaoWPFgMiacS247cwoJVBaQCUgGpgFRAKkALqcT24isvBsOqAomnEs+O3JLCTIqfPNfCjPnW3hvbvdtPLF+27UngAGz6mfrE8uXKp7VOSOlcZZr5Wsec1gkpHYBtejA2PKHnP2YTCWmnUtMZjjDI98Himc5wbFqyfl6lrTMc6CV3i9dLmPIMB/JNRRU4AAOpgFRAKoBUQCogFWhHrycWsKqAVEAqIBWQCkgFpGIIQCogFZAKSAWC99aTu288NPoPtf38yGWpwNhChi+QdDNSocZIRl4+0WCcq9BQJ/P/YLuKn634g1rM7OsP3DDnNfzi2L+sKuikoSuRCh3vJMVapEKbkzuhWqQCUiGFFSCVhUUqtD+hk6hFKhA8W08yu/nh3xjbEy9SIdIDoY0bE0kzDsCI/YQhkhsmFRI4sY7h5kmFNB6Aav1GSkUnN7ipUqFrr1ls8QZLRSdudpju81W2FCYNaWll0lpVQCqM97X7rnfjpQJSAamAVEAqIBVAKrl78sQVN14qIBWQCo7BYr7ZUlGLGywVap58T5640uTcbTdsqVByCjY8cVtfAL1fhRBC+PXJd766+7qZLt/kzGn411lV2GQ6lrvk9D9Y9w2rVfGr41fMEgaMXGEmT9mZFqWECpEKDQWWYhUOwAgRHikl0YlUaLmWVDqRChE9PBB8aATZ1lLi4QGpYIUJXi4JwSuLAamAVEAqIBWIVa+34EX4YFUBqYBUQCogFZAKSAWQCkgFpAJSAamAVEAqhgCkApXpXeNDI8CqAlIBqYBUQCogFZCKIQCpgFRAKiAVkApIBZAKSAVChZ+vssUggFUFpAJSAamAVEAqIBVAKiAVkApIBaQCUoHs9QxBrb6449qBr/zuzLuGRSqMLWT4W5pJS/HUqg1WscXt75/ykgfP/cdwOVfRScUXRiqZdqIWqehELVIBqdDKkmJhkQoEz6tQ/VLQf20eRJaKSGa4fsFIRSSCca6ik078UqQCUunu3t3CIhWQiiXFwhK69qERhVFIY1PZUlYVkApIBaTCgMMX/pv5DUAqIJWu7NctKVIBqeS9sFS4DlhSIlE8c9ZrvGe2b+v7ppnZEy4mkuD9KvksLwMlWEmsKtSy/mjDqsIm649IpEI7B2xIxTMzBA8Wg/ergFUFpAJIBaQCUgGpgFRAKiAVQCogFZAKSAWkAlKB4P0qgFUFpAJSAamAVEAqIBVAKiAVkApIBaQCUgGpAFKBufWuWfB+FbCqgFRAKiAVkApIBaQCSAWkAlIBqYBUQCogFUMAUoFQ4eerGASwqoBUQCogFZAKSAWkAkgFpAJSAamAVEAqlHX82Dn3USoQsnoRvg+NqHmIMxjhHO6jVaVGR4+c3fiv+ygVcFoPSAWkEtFB/PD/u49SAamAVAwBSCWKg/iuHsrncB+lAlKJw56H7t70K+6jVEAqIBVAKhDmfr/KgverNDLQGYxzt++jVQWkAlIBqYBUQCogFUAqIBWoULF66X9GoVrPL58Z961H9u5wH60q0GU9Q2AfjwOwiKZvHVN2QiHNNNPAfbSq0Fwk/T9ikXGuopPaf9bnq3i/SkqfQHJo6fT8pT26f6dPWbGqdNn8nVR7PQ7A6HInapGKTtQiFZ2kds1SoTudqEUqIJXMFodmdvkWFqnkdSiFVNRC8BqwiidWueehZ/pFcz7VfWjp9JTX0GRX09+qzu+Sxo2Dl0u2syG7NC/rntyRjFXPEY5acK4SdbHOW6QCUqFB5Y7QmvyprPRmOgw4sLjLkFX4roz1q3r64GrMz3VOv9Frer9Kw2+DGffrrCrgAAw8WEw+qj1AtaqAVLCzdwCGTlK5a1YVcACGJcUBGBF20u2EFlrf8eS5i7KedHxVmTBS/S9/WL/Y0wdXN31NxPSXhK6tKv05TV6sBy5peSGjc5Xh6T5yxRhXheXFQVe0isd/+WIlV3RgcddMh2fTvITZRqKDB2CTp/XGOcmUs18kdHZVAasKIBWQCkgFpAJSAamAVACpwJR6py4bBLCqgFSg0QOwq1evGgWwqoC/2PJe2265dviL5y+9axsjFVXQYCprV9fquN5P3PqBkV//yxv/NuhYVXJJYtyOwO5AKsQYw4Ri5RpXKiM3lY2UW7HZnKuslT9XOXfxnRI/tf226+a8BsjiAKzCPPqrm/LKh39Et3T/XKXE5G69h4FW9SkVkly7HB43/bwKiTr7+pXkbvPdt1/fwO23qiBvqXRa/660AytDJEM3YfSkYlea49BNrsX7VdKz844bR3799Gve5z2XEgNoVenaFiV4axcEz6sMHGzYmxLbwW3xlR8die0+7Lrzpv5/rr76tu2KVWUEbSCVTRaQzgQzfL/6745lM0WVHYCNnPQZToIuxd/VHVnJVL78wxU7DPC8CvO6566bB75y6pW3pAJBGLWkMrzLMbh0M5X+uf7nC/+c9edL/Ej8Prn1gznczW5sncY2TfGlHywbfQheAwZSgSY/X2XN+1XAg8V01L3bPrTx/y+d/4dUYJNOGsuml+joNLk7ITatbPdk/g7YH8+9aYoQPAIGUoHgETBS8untH3Zw628Wh907PrLx/yfP/N2mHWZYrCrmAVIptaroh1pSGZ5k1c6wZg6NVOE4tlbFgccOGYUSPrPzoxO+++LpvxkiB2BRz9rG5qgYpJIes5bgKUiI5v0qPl9lyH333NL/zxOnLhkTPFs/gjYi339NuYEGdnlzbtziC99/1maIczUTsFUFMeT9GrDPfepjI79+/E9/NdDJGd6amW/HYvF7z1QymnrAAdhY8oh/Rz5uqbf5Gl1VIKdzlbU1oxCb+++9ddy3XnjpDePjETD0ELywBaQCnlcBnKuQmAd23zbwlWMnL0oF3tPGsZMXmwxDKlXu0hreq1VygyO/zTHf1GLfd56SAQSPgIEDsLzs+eztE7579A+vG6Iph6vcWDkAA68BA+cqIBWQCngNGHiwGFrw8P139P9z5YXXpAIjtN6GcxVwrsIU9j5457hvLf/+VePjAAw9OAADqUA0n6+y5vNVwKoCTuvX7dtz18ivHz76iq2LVCSB51WgM6vK/oc/PuG7SysvG1akIoZMDewfl1ZeHrnH3HRulPupGBQPfvO35gE4V4HgeRWQCnhepQGff2Rr/z+fe/6CLU2Vfwfs0X3bJlz00OHzqdyrhG4qSa4qZlhjJuyVbAUHYOghYf8HvR2T5KGVxjAAAAAASUVORK5CYII=', ferry:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAAAiCAYAAADvVd+PAAAAxUlEQVR42mNgGAUjGzAOtANO2Bj9RxezOHKObu5iGukpYDQARgNgNABGA2BEAxZKDfjw5tF/SvTfCAgg2UwBETnGQdMOoDQAyAHUDIDRMmA0AEYDYLQzNGgLO3oUkqPtAHI0hTXtg7NX1TkNOrHRMmA0AEYDYLQWGE0BowFAZjWooWH0f6h7ipAfbtxAjDozDscAINbzWLMAuoLRMmAYxz7OABiOqQCXn0arQVJDbDjF/ohIAYQikokSzaO1wBCPfQYGBgYAEwBRb6XtWiIAAAAASUVORK5CYII=', g0:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAMCAYAAABvEu28AAAAWklEQVR42mNgoDawsXH7T4leRnRDjhzZxUiOpYy4FOAyEJcaRmIVorsC3SJGUsNsS8U3BgYGBgYBnyOMRAfir1+//tvYuP1HpnGpZSRkELoYGxsbI8MoIAsAALH7MX5hMk6oAAAAAElFTkSuQmCC', g1:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAMCAYAAABvEu28AAAAYElEQVR42u2PMQ7AMAgDnb6gD/LEwJQXZ86bOrDQNYlERFWpU29Bso0RwM9nlJ1pZr5qVxMAwFl7SV8xMyfVxxllj8gg1UXqpIlUkOqp18Zg7y3tl9WMCnaFe/EBb/cnbsRlLJiVFOgYAAAAAElFTkSuQmCC', p0:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAMCAYAAABvEu28AAAAe0lEQVR42mNgoDZISan4T4k+RnRD5szpYCTVwjlzOhgZcSnAZiA+C/EqlpOTY2BgYGB49OgRippvIt8YeuTOMUhlHWHEaRC+8Pom8g3OXtYxCUUvCzYNMJcguwZZrK4uC8MBLIRiBdkAfIAJmyA2GwnJMZGiAZ8Fgw8AAIXlL0aWhcfuAAAAAElFTkSuQmCC', p1:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABIAAAAMCAYAAABvEu28AAAAdklEQVR42mNgGLaAkRTFURV5/2HsZR2TUPSy4NPY1DTtPzL/xrcbcPazaTb/pbKOwA1jItYQdIBsCE6vETKkri4LQx8ToXB59OgRw6NHj8gL7JSUiv+ENM6Z04HpNWwa58zpYET3IsxL6OrhhhLjAlyAEr1YAQChby746T1vSQAAAABJRU5ErkJggg==',
+  cay:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA0klEQVR42mNkIABev/7wn4FCICoqwIhLjolhgAELIQX73TUpssBx53W88jQPAXzBT5QDws49hxsQMG0iVX0/KNLA0HAAcjSQEvyE4n80Coh2wCojSZJLw/3umkSVooM/BCitCwjpZ6JlUUyMXiZa14SEzBnNhkyU1GTDokEy+B1ATJ1Ot/bAhqz8ERgFlOYEituEAx4CJ9xsKCqOCelnIUYxJTkBl7kWu44wMjAwMDBSw5cURcFAWs7AwMDABAuKgQKM1ExwpACUNEDLXIBsGTYAAGAOSk7+NsmKAAAAAElFTkSuQmCC', simit:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAA00lEQVR42u1XuxWDMAy0bqQUqTITNSNQMxNViqwELe/F1h+bArW2dKePz3Ypjw028jht82tvrX2WH11CgAONkEEE/D3NYdLQgtfAvutSJGISCcouu7Ud6AHOxUMPcC4uLD33GjcT5M2+1lOPLzIHyipCfwQ0GUggGhJnHGQrm7USKIMNHonNOA0sgZbERq0W954tiMqzRUkROUJecJUQcYPYAvG8G6jXRaSugEdOI2KGLE33KiS0my3iVNvbSoqueA1bKoroxSJVRvIf/i8Y/jN67ACorXwFy7z7GQAAAABJRU5ErkJggg==', marti:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAxUlEQVR42u2VLQ7DMAyFbQPjnWnAKCBohxwaKCremQZCMhRpP0laO9E64E8KaNrY771YKoDj/BsiMf+yH7aar+sNR8TvPU8t5yNJaMRT75BGhFUwbSkXiVlTXHt1qHHUKl67+5RSVTQzYzOBPWnMdN9NYKvpslwBACCEy9ceM2Mtgcd6fns+hTvirAErzXuYBRSKq1fXGgG1GVA1ry2RmFvvyhqagU/3Fnqu6eh/D81wMXKOZhazfI/W6HozYZ50x3Ec5wieXUWM6fXIiqMAAAAASUVORK5CYII=', vapur:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAACAAAAAgCAYAAABzenr0AAAAgUlEQVR42mNkoAI4YWP0H13M4sg5RmL0MjEMMBh1wKgDBtwBLAwMDAwf3jz6T4khNwICMMQImSkgIsfIwMDAwEgNB5ADYA4YTQOjDmAciAQ4uELALW/B/1V1TgwMDAwMYU374BL0EhtNhKO5YDQKBj4NaGgYjaaBUQeMOmDUAQMKANo6MCp2GaNIAAAAAElFTkSuQmCC'};
+const SPR = {}; for(const k of ['ferry','g0','g1','p0','p1']){ SPR[k] = new Image(); SPR[k].src = IMG[k]; }
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
+const A = {}, SC = {};
+const WA = t => 'https://wa.me/?text=' + encodeURIComponent(t);
+
+/* ---------- ses ---------- */
+let AC; function beep(f, d = .12, type = 'square', v = .06){ try{ AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain();
+  o.type = type; o.frequency.value = f; g.gain.setValueAtTime(v, AC.currentTime); g.gain.exponentialRampToValueAtTime(.0001, AC.currentTime + d); o.connect(g); g.connect(AC.destination); o.start(); o.stop(AC.currentTime + d); }catch(e){} }
+const good = () => { beep(660, .08); setTimeout(() => beep(990, .14), 80); }, bad = () => beep(140, .3, 'sawtooth', .05);
+
+/* ---------- arayüz ---------- */
+let cur = 'A';
+function bg(src){ const nx = cur === 'A' ? 'B' : 'A'; $('bg' + nx).src = src; $('bg' + nx).classList.add('on'); $('bg' + cur).classList.remove('on'); cur = nx; }
+function card(html){ const c = $('card'); c.innerHTML = html; c.classList.remove('gone'); return c; }
+function cardWait(html, btn = 'Devam'){ return new Promise(res => { const c = card(html + `<button class="btn g" id="cgo">${btn}</button>`); c.querySelector('#cgo').onclick = () => { c.classList.add('gone'); res(); }; }); }
+function closeBox(){ document.querySelectorAll('.box').forEach(b => b.remove()); }
+function flash(t, cls = ''){ const m = $('msg'); m.className = 'msg'; m.textContent = t; void m.offsetWidth; m.className = 'msg on ' + cls; }
+function hud(l, r){ $('hud').classList.add('on'); $('hudL').innerHTML = l; $('hudR').innerHTML = r; }
+function hudOff(){ $('hud').classList.remove('on'); $('pes').classList.remove('on'); }
+function dim(on){ $('dim').classList.toggle('on', on); }
+function ask({key, label, q, opts, text = false, ph = 'Cevabın...'}){
+  return new Promise(res => { closeBox(); dim(true);
+    const b = document.createElement('div'); b.className = 'box';
+    b.innerHTML = `<div class="k">${label}</div><div class="q">${q}</div>
+      ${opts ? `<div class="row">${opts.map(o => `<button class="btn opt" data-v="${o}">${o}</button>`).join('')}</div>` : ''}
+      ${text ? `<textarea rows="2" placeholder="${opts ? 'Ya da kendi cevabın...' : ph}"></textarea><div class="row" style="justify-content:flex-end"><button class="btn g" data-ok>Devam</button></div>` : ''}`;
+    $('stage').appendChild(b);
+    const done = v => { A[key] = v; closeBox(); dim(false); res(v); };
+    b.querySelectorAll('[data-v]').forEach(x => x.onclick = () => { beep(520, .05); done(x.dataset.v); });
+    const ok = b.querySelector('[data-ok]'); if(ok) ok.onclick = () => { const v = b.querySelector('textarea').value.trim(); if(v) done(v); else b.querySelector('textarea').focus(); };
+  });
+}
+async function countdown(){ for(const n of ['3', '2', '1']){ flash(n); beep(440, .08); await sleep(800); } flash('Başla!'); beep(880, .15); await sleep(300); }
+
+/* ---------- şifre kontrolü ---------- */
+const norm = s => s.toLocaleUpperCase('tr').replace(/İ/g,'I').replace(/Ş/g,'S').replace(/Ğ/g,'G').replace(/Ü/g,'U').replace(/Ö/g,'O').replace(/Ç/g,'C').replace(/[^A-Z0-9]/g,'');
+const fnv = s => { let h = 2166136261 >>> 0; for(const c of new TextEncoder().encode(s)){ h ^= c; h = Math.imul(h, 16777619) >>> 0; } return h.toString(16).padStart(8, '0'); };
+
+/* ---------- WhatsApp görevleri ---------- */
+function waTask({label, q, tw, s, link, linkTxt = "WhatsApp'ı aç", code, input = 'Yusuf\'un gönderdiği kelime', timer, numeric}){
+  return new Promise(res => { closeBox(); dim(true);
+    const b = document.createElement('div'); b.className = 'box wa';
+    b.innerHTML = `<div class="k">WHATSAPP GÖREVİ · ${label}</div><div class="q">${q}</div>${s ? `<div class="s">${s}</div>` : ''}${tw ? `<div class="tw">${tw}</div>` : ''}
+      ${timer ? `<div class="tm" id="tm">${timer}</div>` : ''}
+      <div class="row"><a class="btn w" href="${link}" target="_blank" rel="noopener">${linkTxt}</a></div>
+      <div class="row"><input id="wi" ${numeric ? 'inputmode="numeric"' : ''} placeholder="${input}" autocomplete="off" autocapitalize="characters"></div>
+      <div class="err" id="we"></div><div class="row" style="justify-content:flex-end"><button class="btn g" id="wok">Kontrol et</button></div>`;
+    $('stage').appendChild(b);
+    const t0 = Date.now(); let tries = 0, iv;
+    if(timer){ iv = setInterval(() => { const left = timer - Math.floor((Date.now() - t0)/1000); const tm = $('tm');
+      if(left >= 0){ tm.textContent = left; if(left <= 10 && left > 0) beep(700, .04); }
+      else { tm.textContent = 'Süre doldu! Yine de gönder.'; tm.classList.add('late'); tm.style.fontSize = '20px'; clearInterval(iv); } }, 250); }
+    b.querySelector('#wok').onclick = () => { const v = b.querySelector('#wi').value.trim(); if(!v) return; tries++;
+      if(numeric){ const n = parseInt(v, 10); if(!(n >= 1 && n <= 10)){ $('we').textContent = '1 ile 10 arası bir sayı olmalı.'; return; }
+        clearInterval(iv); good(); closeBox(); dim(false); res({v:n, tries, sec:Math.round((Date.now() - t0)/1000)}); return; }
+      if(fnv(norm(v)) === code){ clearInterval(iv); good(); closeBox(); dim(false); res({v, tries, sec:Math.round((Date.now() - t0)/1000)}); }
+      else { bad(); b.classList.remove('shake'); void b.offsetWidth; b.classList.add('shake');
+        $('we').textContent = ['Olmadı. Yusuf\'a bir daha sor.', 'Yine olmadı. Belki yanlış yazdın?', 'Hâlâ değil. Yusuf\'tan ipucu iste.'][Math.min(tries - 1, 2)]; } };
+  });
+}
+
+/* ---------- oyun 1: vapuru yanaştır ---------- */
+const gc = $('gc'), cx = gc.getContext('2d'); cx.imageSmoothingEnabled = false;
+let raf = 0, onTap = null;
+gc.addEventListener('pointerdown', e => { if(!onTap) return; const r = gc.getBoundingClientRect(); onTap((e.clientX - r.left)/r.width*270, (e.clientY - r.top)/r.height*480); });
+function clearGame(){ cancelAnimationFrame(raf); onTap = null; cx.clearRect(0,0,270,480); hudOff(); }
+function pesWait(n, cb){ const p = $('pes'); p.classList.toggle('on', n); p.onclick = cb; }
+
+function gameFerry(){
+  return new Promise(res => {
+    const PX = 135, ZONE = 5, SPEEDS = [120, 170, 225], NEED = 3;
+    let x = 40, dir = 1, moving = false, streak = 0, tries = 0, last = performance.now(), state = 'wait', resultT = 0, ok = false;
+    const H = () => hud(`<b>VAPURU YANAŞTIR</b>Üst üste: ${streak}/${NEED}`, `Deneme: ${tries}`);
+    H(); window.__fx = () => [x, state];
+    function start(){ x = Math.random() < .5 ? 34 : 236; dir = x < 135 ? 1 : -1; moving = true; state = 'move'; }
+    function draw(t){
+      cx.clearRect(0,0,270,480);
+      // hedef çizgileri
+      cx.fillStyle = 'rgba(243,201,75,.9)'; cx.fillRect(PX - ZONE - 1, 356, 1, 6); cx.fillRect(PX + ZONE + 1, 356, 1, 6);
+      cx.fillRect(PX - 3, 282 + Math.sin(t/180)*2, 7, 2); cx.fillRect(PX - 1, 284 + Math.sin(t/180)*2, 3, 2);
+      // vapur (merkez = x)
+      const bob = Math.sin(t/300) * 1;
+      if(SPR.ferry.complete) cx.drawImage(SPR.ferry, Math.round(x - 32), Math.round(318 + bob));
+      cx.fillStyle = state === 'result' ? (ok ? '#7be07b' : '#e2574c') : '#f6efdc'; cx.fillRect(Math.round(x), 364, 1, 4);
+      // dalga izi
+      if(moving){ cx.fillStyle = 'rgba(255,255,255,.45)'; for(let i = 1; i < 6; i++) cx.fillRect(Math.round(x - dir*(30 + i*5)), 350 + (i%2), 3, 1); }
+    }
+    function loop(now){ const dt = Math.min(.05, (now - last)/1000); last = now;
+      if(moving){ x += dir * SPEEDS[Math.min(streak, 2)] * dt; if(x > 238){ x = 238; dir = -1; } if(x < 32){ x = 32; dir = 1; } }
+      if(state === 'result' && now > resultT){ if(streak >= NEED){ finish(true); return; } start(); }
+      draw(now); raf = requestAnimationFrame(loop); }
+    function finish(win){ clearGame(); SC.ferry = win ? tries : null; A.g1 = win ? `Başardı · ${tries} denemede` : `Pes etti · ${tries} deneme, en iyi seri ${best}`; res(win); }
+    let best = 0;
+    onTap = () => { if(state !== 'move') return; moving = false; tries++; const off = Math.abs(x - PX); ok = off <= ZONE;
+      if(ok){ streak++; best = Math.max(best, streak); good(); flash(streak >= NEED ? 'Yanaştı! Tamam!' : `Yanaştı! ${streak}/${NEED}`); }
+      else { streak = 0; bad(); flash(off < 12 ? 'Çok yakındı!' : (off < 40 ? 'Iskeleyi kaçırdın' : 'Vapur Kadıköy\'e gitti'), 'bad'); }
+      state = 'result'; resultT = performance.now() + 1100; H(); if(tries >= 15 && streak < NEED) pesWait(true, () => finish(false)); };
+    start(); raf = requestAnimationFrame(loop);
+  });
+}
+
+/* ---------- oyun 2: çay ocağı hafızası ---------- */
+function gameSimon(){
+  return new Promise(res => {
+    const T = [['cay','#b8442f'],['simit','#c98a3a'],['marti','#4f86c6'],['vapur','#3f8f6b']], F = [330, 392, 494, 587];
+    const S = $('simon'); S.innerHTML = T.map((t,i) => `<div class="tile no" data-i="${i}" style="background:${t[1]}"><img src="${IMG[t[0]]}" alt=""></div>`).join(''); S.classList.add('on');
+    const tiles = [...S.children]; const START = 3, GOAL = 8;
+    let seq = [], pos = 0, fails = 0, best = 0, busy = true;
+    const H = () => hud(`<b>ÇAY OCAĞI HAFIZASI</b>Seri: ${seq.length}/${GOAL}`, `Hata: ${fails}`);
+    const light = async (i, ms) => { tiles[i].classList.add('lit'); beep(F[i], ms/1000, 'triangle', .08); await sleep(ms); tiles[i].classList.remove('lit'); };
+    const lock = on => tiles.forEach(t => t.classList.toggle('no', on));
+    async function play(){ busy = true; lock(true); H(); await sleep(650); const on = Math.max(230, 470 - seq.length*28), gap = Math.max(90, 170 - seq.length*10);
+      for(const i of seq){ await light(i, on); await sleep(gap); } pos = 0; busy = false; lock(false); }
+    const rnd = () => Math.floor(Math.random()*4);
+    function fresh(){ seq = Array.from({length:START}, rnd); }
+    function finish(win){ S.classList.remove('on'); S.innerHTML = ''; hudOff(); SC.simon = best; A.g2 = win ? `Başardı · ${fails} hata ile` : `Pes etti · en iyi seri ${best}/${GOAL}`; res(win); }
+    tiles.forEach((t, i) => t.onpointerdown = async () => { if(busy) return; light(i, 160);
+      if(i !== seq[pos]){ busy = true; lock(true); fails++; bad(); flash('Yanlış! Baştan.', 'bad'); H(); if(fails >= 4) pesWait(true, () => finish(false)); await sleep(1300); fresh(); play(); return; }
+      pos++; if(pos === seq.length){ best = Math.max(best, seq.length); busy = true; lock(true);
+        if(seq.length >= GOAL){ good(); flash('Ezber kralı!'); await sleep(1400); finish(true); return; }
+        await sleep(250); good(); seq.push(rnd()); play(); } });
+    window.__seq = () => [seq, busy]; fresh(); play();
+  });
+}
+
+/* ---------- oyun 3: martı avı ---------- */
+function gameGulls(){
+  return new Promise(res => {
+    const DUR = 25, NEED = 18; let round = 0, fails = 0, bestScore = 0;
+    function one(){ return new Promise(r1 => {
+      let birds = [], fx = [], score = 0, t0 = performance.now(), last = t0, spawnAt = t0 + 300, done = false;
+      const H = t => hud(`<b>MARTI AVI</b>Martı: ${score}/${NEED}`, `${Math.max(0, Math.ceil(DUR - t))} sn`);
+      function spawn(el){ const left = Math.random() < .5, pig = Math.random() < .27; const sp = 70 + Math.random()*70 + el*3.2;
+        birds.push({x:left ? -14 : 284, y:50 + Math.random()*300, vx:(left ? 1 : -1)*sp, a:8 + Math.random()*26, f:1.5 + Math.random()*2.5, ph:Math.random()*6, pig, t:0}); }
+      window.__birds = () => birds; onTap = (x, y) => { if(done) return; let hit = -1, bd = 1e9;
+        birds.forEach((b, i) => { const d = Math.hypot(b.x - x, b.yy - y); if(d < 14 && d < bd){ bd = d; hit = i; } });
+        if(hit < 0) return; const b = birds.splice(hit, 1)[0];
+        if(b.pig){ score = Math.max(0, score - 2); bad(); flash('Güvercin! -2', 'bad'); fx.push({x:b.x, y:b.yy, t:0, c:'#9a9ab0'}); }
+        else { score++; beep(780 + score*20, .06); fx.push({x:b.x, y:b.yy, t:0, c:'#ffffff'}); } };
+      function loop(now){ const dt = Math.min(.05, (now - last)/1000); last = now; const el = (now - t0)/1000;
+        if(now > spawnAt && el < DUR){ spawn(el); spawnAt = now + Math.max(260, 560 - el*12); }
+        cx.clearRect(0,0,270,480);
+        birds.forEach(b => { b.t += dt; b.x += b.vx*dt; b.yy = b.y + Math.sin(b.t*b.f + b.ph)*b.a; const fr = Math.floor(b.t*8) % 2;
+          const im = SPR[(b.pig ? 'p' : 'g') + fr]; cx.save(); if(b.vx < 0){ cx.translate(Math.round(b.x), 0); cx.scale(-1, 1); cx.drawImage(im, -14, Math.round(b.yy - 9), 27, 18); }
+          else cx.drawImage(im, Math.round(b.x - 13), Math.round(b.yy - 9), 27, 18); cx.restore(); });
+        birds = birds.filter(b => b.x > -30 && b.x < 300);
+        fx.forEach(p => { p.t += dt; cx.fillStyle = p.c; for(let k = 0; k < 6; k++){ const a = k*1.05; cx.fillRect(Math.round(p.x + Math.cos(a)*p.t*40), Math.round(p.y + Math.sin(a)*p.t*40 + p.t*p.t*60), 2, 2); } });
+        fx = fx.filter(p => p.t < .5);
+        H(el);
+        if(el >= DUR && !done){ done = true; onTap = null; setTimeout(() => { cancelAnimationFrame(raf); cx.clearRect(0,0,270,480); r1(score); }, 300); }
+        raf = requestAnimationFrame(loop); }
+      raf = requestAnimationFrame(loop);
+    }); }
+    (async () => { while(true){ round++; await countdown(); const sc = await one(); bestScore = Math.max(bestScore, sc);
+      if(sc >= NEED){ good(); hudOff(); SC.gull = sc; A.g3 = `Başardı · ${sc} martı, ${round}. denemede`; flash(`${sc} martı!`); await sleep(1200); res(true); return; }
+      fails++; bad(); hudOff();
+      const giveUp = await new Promise(r => { const c = card(`<h2>SÜRE BİTTİ</h2><h1>${sc} / ${NEED}</h1><p>${sc >= NEED - 3 ? 'Az kaldı. Martılar gülüyor.' : 'Martılar simitleri kaptı.'}</p><p class="m">Güvercinlere dokunma, puan götürüyorlar.</p>
+        <div class="row" style="justify-content:center"><button class="btn g" id="again">Tekrar</button>${fails >= 3 ? '<button class="btn x" id="quit">Pes et</button>' : ''}</div>`);
+        c.querySelector('#again').onclick = () => { c.classList.add('gone'); r(false); }; const q = c.querySelector('#quit'); if(q) q.onclick = () => { c.classList.add('gone'); r(true); }; });
+      if(giveUp){ SC.gull = bestScore; A.g3 = `Pes etti · en iyi ${bestScore} martı, ${round} deneme`; res(false); return; } } })();
+  });
+}
+
+/* ---------- kayıt ---------- */
+const L = {s1:'Issız ada', g1:'Oyun · Vapuru yanaştır', w1:'WhatsApp · Şifreli kapı', s2:'Yusuf esnaf olsa', g2:'Oyun · Çay ocağı hafızası', s3:'Altıyol boğasına lakap',
+  w2:'WhatsApp · 60 saniye kırmızı', g3:'Oyun · Martı avı', s4:'Hangisi daha olası', w3:'WhatsApp · Tekerleme puanı', s5:'En çok sinir bozan'};
+async function save(){
+  const ozet = Object.keys(A).map(k => (L[k] || k) + '\n' + A[k]).join('\n\n');
+  try{ if(window.SCRIPT_URL) await fetch(window.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({unvan:'Oyun Gecesi', diger:A, ozet})}); return true; }catch(e){ return false; }
+}
+
+/* ---------- akış ---------- */
+async function intro(title, sub, how, bgsrc){ bg(bgsrc); await cardWait(`<h2>${sub}</h2><h1>${title}</h1><p class="m">${how}</p>`, 'Hazırım'); }
+async function main(){
+  bg(IMG.sea);
+  await cardWait(`<h2>HAFTA 5</h2><h1>Oyun Gecesi</h1><p>Bu bölüm sadece eğlence.</p>
+    <p class="m">Üç oyun var ve üçü de zor. Bir de üç WhatsApp görevi var. Onlar için Yusuf'a anlık yazman gerekecek, telefonun yanında olsun.</p>`, 'Başla');
+
+  await ask({key:'s1', label:'ISINMA', q:'Yusuf\'la ıssız bir adaya düştünüz. Yanına tek bir şey alabiliyorsun:', opts:['Çaydanlık', 'Powerbank', 'Kulaklık, Yusuf konuşmasın diye', 'Simit, martılarla pazarlık için'], text:true});
+
+  await intro('Vapuru Yanaştır', 'OYUN 1 / 3', 'Vapur iskelenin önünden geçip duruyor. Ekrana dokunduğun an durur. Sarı iki çizginin arasında durursa yanaşır.<br><br>Üst üste 3 kere yanaştırman lazım. Her seferinde vapur hızlanıyor. Bir kere kaçırırsan seri sıfırlanır.', IMG.sea);
+  await countdown(); await gameFerry(); await sleep(400);
+
+  const w1 = await waTask({label:'1 / 3', q:'Şifreli kapı', s:'Bir sonraki bölümün kapısı kilitli. Şifreyi sadece Yusuf biliyor ama doğrudan söylemeyecek, sana bir bilmece gönderecek. Bilmecenin cevabı şifre.',
+    tw:'Yusuf\'a şunu yaz: "Kapının şifresi ne?"', link:WA('Kapının şifresi ne?'), linkTxt:'Yusuf\'a yaz', code:'11adaba9', input:'Şifre'});
+  A.w1 = `${w1.tries} denemede çözdü · ${w1.sec} sn`;
+
+  await ask({key:'s2', label:'ARA SORU', q:'Yusuf bir Kadıköy esnafı olsaydı ne satardı?', opts:['Bozuk saat tamircisi', 'Kitaplarını satmaya kıyamayan sahaf', 'Midyeci', 'Kimsenin anlamadığı el yapımı oyunlar'], text:true});
+
+  await intro('Çay Ocağı Hafızası', 'OYUN 2 / 3', 'Dört kare sırayla yanacak. Aynı sırayla sen dokun. Her turda bir tane eklenir ve hızlanır.<br><br>8\'lik seriyi tamamlarsan kazanırsın. Tek bir hata yaparsan en baştan başlarsın.', IMG.table);
+  await countdown(); await gameSimon(); await sleep(400);
+
+  bg(IMG.table);
+  await ask({key:'s3', label:'ARA SORU', q:'Altıyol\'daki boğanın bir adı yok. Ona bir lakap koy:', text:true, ph:'Boğanın yeni adı...'});
+
+  const w2 = await waTask({label:'2 / 3', q:'60 saniye', s:'Hemen etrafında kırmızı bir şey bul, fotoğrafını çek ve Yusuf\'a gönder. Fotoğraf gelince Yusuf sana bir kelime yollayacak.',
+    link:WA('60 saniye görevi. Fotoğraf geliyor:'), linkTxt:'Yusuf\'a yaz', code:'95cb92c6', timer:60});
+  A.w2 = w2.sec <= 60 ? `${w2.sec} saniyede yetişti` : `Süre aşıldı · ${w2.sec} sn`;
+
+  await intro('Martı Avı', 'OYUN 3 / 3', 'Martılar simitleri çalıyor. 25 saniyede en az 18 martıya dokun.<br><br>Gri güvercinlere dokunma, her biri 2 puan götürür.', IMG.sky);
+  await gameGulls(); await sleep(300);
+
+  await ask({key:'s4', label:'ARA SORU', q:'Hangisi daha olası?', opts:['Yusuf\'un bir yere tam vaktinde gelmesi', 'Bir martının çaldığı simidi geri getirmesi', 'İkisi de aynı ihtimal']});
+
+  bg(IMG.sea);
+  const w3 = await waTask({label:'3 / 3', q:'Tekerleme', s:'Yusuf\'a sesli mesaj at ve bunu tek nefeste, takılmadan söyle. Yusuf dinleyip sana 1 ile 10 arası puan verecek.',
+    tw:'Bir berber bir berbere "Gel beraber bir berber dükkânı açalım" demiş.', link:WA('Tekerleme geliyor, dinle ve puan ver:'), linkTxt:'Yusuf\'a yaz', input:'Yusuf\'un verdiği puan', numeric:true});
+  A.w3 = `${w3.v} / 10`; SC.tek = w3.v;
+
+  await ask({key:'s5', label:'SON SORU', q:'Bu gece en çok hangisi sinirini bozdu?', opts:['Vapur', 'Hafıza oyunu', 'Martılar', 'Güvercinler', 'Yusuf']});
+
+  const ok = await save();
+  const line = (n, v) => `<li>${n}: <span>${v}</span></li>`;
+  const sum = [`Vapur: ${SC.ferry ? SC.ferry + ' denemede' : 'pes'}`, `Hafıza: ${SC.simon >= 8 ? '8/8' : (SC.simon || 0) + '/8'}`, `Martı: ${SC.gull || 0}`, `Tekerleme: ${SC.tek}/10`];
+  const c = card(`<h2>OYUN GECESİ BİTTİ</h2><h1>Tebrikler</h1>
+    <ul>${line('Vapur', SC.ferry ? SC.ferry + ' denemede' : 'pes edildi')}${line('Hafıza', (SC.simon || 0) + ' / 8')}${line('Martı', (SC.gull || 0) + ' martı')}${line('Tekerleme', SC.tek + ' / 10')}</ul>
+    <p class="m">${ok ? 'Sonuçlar Yusuf\'a ulaştı.' : 'Sonuçlar gönderilemedi, Yusuf\'a haber ver.'}</p>
+    <a class="btn w" href="${WA('Oyun Gecesi bitti. ' + sum.join(', ') + '. Rövanş istiyorum.')}" target="_blank" rel="noopener">Skoru Yusuf'a at</a>`);
+}
+main();
+</script>
+</body>
+</html>
