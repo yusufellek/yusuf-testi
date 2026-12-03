@@ -115,7 +115,7 @@ async function main(){
   const R = {r1, r2, r3, r4, q, s:s16};
   const ok = await save(R);
   const base = `<h2>ŞAMPİYON</h2><h1>${nm(r1)}</h1>${podium(R)}<div class="lst"><b>4.</b>${nm(r4)}<b>5-8.</b>${q.map(nm).join(', ')}<b>9-16.</b>${s16.map(nm).join(', ')}</div>`;
-  const cr = `<p class="cr">Fotoğraflar: Unsplash.</p>`;
+  const cr = ``;
   if(IS_Y){ card(base + `<p class="m">Bu kodu Claude'a gönder, Ömür'ün sayfasına eklensin:</p><div class="code">${encode(R)}</div>` + cr); return; }
   const Y = decode(YUSUF);
   if(!Y){ card(base + `<p class="m">${ok ? 'Sıralaman Yusuf\'a ulaştı.' : 'Sonuç gönderilemedi, Yusuf\'a haber ver.'} Yusuf\'un sıralaması henüz eklenmedi.</p>` + cr); return; }
