@@ -46,10 +46,19 @@ h1{font-family:'Pixelify Sans';font-weight:700;font-size:clamp(46px,14vw,74px);l
 .ch.lock{opacity:.55;pointer-events:none}
 .ch.lock .im{display:grid;place-items:center;background:var(--panel2)}
 .ch.lock .im canvas{width:48px;height:48px;image-rendering:pixelated}
-.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
-.g{aspect-ratio:3/4;padding:0;cursor:zoom-in;overflow:hidden}
+.galwrap{position:relative}
+.gal{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;scrollbar-width:none;padding:4px 14% 10px;margin:0 -4px}
+.gal::-webkit-scrollbar{display:none}
+.g{flex:0 0 72%;aspect-ratio:3/4;padding:0;cursor:zoom-in;overflow:hidden;scroll-snap-align:center;position:relative;transition:transform .25s,opacity .25s;opacity:.55;transform:scale(.92)}
+.g.cur{opacity:1;transform:none}
+.g .cap{position:absolute;left:0;right:0;bottom:0;padding:18px 10px 8px;background:linear-gradient(transparent,rgba(15,12,20,.85));color:#f6efdc;text-align:left;font-family:'Pixelify Sans';font-size:14px;line-height:1.1}
+.g .cap small{display:block;font-family:'VT323';font-size:16px;color:#cfc6da}
 .g img{width:100%;height:100%;object-fit:cover;display:block}
-.g.wide{grid-column:span 2;aspect-ratio:auto}
+.galnav{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:2px}
+.galnav button{width:34px;height:34px;font-family:'Pixelify Sans';font-size:18px;cursor:pointer;padding:0}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;max-width:60%}
+.dots i{width:7px;height:7px;background:#b9b1c8;opacity:.45;display:block}
+.dots i.on{background:#f3c94b;opacity:1}
 .foot{display:flex;justify-content:space-between;color:var(--muted);font-size:18px;margin-top:-8px}
 .note{padding:12px 14px;font-size:21px;line-height:1.1}
 .note small{display:block;color:var(--muted);font-size:17px;margin-top:6px}
@@ -68,7 +77,6 @@ h1{font-family:'Pixelify Sans';font-weight:700;font-size:clamp(46px,14vw,74px);l
 .spr.sit{position:absolute;right:16px;top:0;height:72px;z-index:1}
 .pair{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
 .pair .spr{height:110px}
-.gal:not(.open) .g:nth-child(n+3){display:none}
 .more{align-self:center;margin-top:-6px;cursor:pointer}
 </style>
 </head>
@@ -105,17 +113,21 @@ h1{font-family:'Pixelify Sans';font-weight:700;font-size:clamp(46px,14vw,74px);l
   </div>
 
   <div class="secrow"><div class="sec" id="galeri">Galeri</div><img class="spr" src="karakter/muzik.png" alt="" style="height:72px"></div>
-  <div class="gal" id="gal">
-    <button class="g box wide" data-c="Kitap köşesi" data-s="Hafta 3 · yapboz"><img src="galeri/kitap.jpg" alt=""></button>
-    <button class="g box" data-c="Bulutların altında" data-s="Hafta 3"><img src="galeri/bulut.jpg" alt=""></button>
-    <button class="g box" data-c="Kafede" data-s="Hafta 2 · aynı kare"><img src="galeri/kafe1.jpg" alt=""></button>
-    <button class="g box" data-c="İki kahve" data-s="Hafta 3"><img src="galeri/kafe2.jpg" alt=""></button>
-    <button class="g box" data-c="Gülme krizi" data-s="Hafta 3"><img src="galeri/gulme.jpg" alt=""></button>
-    <button class="g box" data-c="Sohbet" data-s="Hafta 3"><img src="galeri/sohbet.jpg" alt=""></button>
-    <button class="g box" data-c="Bir soru" data-s="Hafta 3"><img src="galeri/soru.jpg" alt=""></button>
-    <button class="g box" data-c="Telefon" data-s="Hafta 3"><img src="galeri/telefon.jpg" alt=""></button>
+  <div class="galwrap"><div class="gal" id="gal">
+    <button class="g box" data-c="Tepede" data-s="Hafta 5 · örgü"><img src="galeri/tepe_g.jpg" alt="" loading="lazy"><span class="cap">Tepede<small>Hafta 5 · örgü</small></span></button>
+    <button class="g box" data-c="Yıldızlı gece kafesi" data-s="Hafta 5 · 7 fark"><img src="galeri/kafe_gece.jpg" alt="" loading="lazy"><span class="cap">Yıldızlı gece kafesi<small>Hafta 5 · 7 fark</small></span></button>
+    <button class="g box" data-c="Bankta" data-s="Hafta 4 · Kapı ve Kuş"><img src="galeri/bank_g.jpg" alt="" loading="lazy"><span class="cap">Bankta<small>Hafta 4 · Kapı ve Kuş</small></span></button>
+    <button class="g box" data-c="Kitap köşesi" data-s="Hafta 3 · yapboz"><img src="galeri/kitap.jpg" alt="" loading="lazy"><span class="cap">Kitap köşesi<small>Hafta 3 · yapboz</small></span></button>
+    <button class="g box" data-c="Bulutların altında" data-s="Hafta 3"><img src="galeri/bulut.jpg" alt="" loading="lazy"><span class="cap">Bulutların altında<small>Hafta 3</small></span></button>
+    <button class="g box" data-c="İki kahve" data-s="Hafta 3"><img src="galeri/kafe2.jpg" alt="" loading="lazy"><span class="cap">İki kahve<small>Hafta 3</small></span></button>
+    <button class="g box" data-c="Gülme krizi" data-s="Hafta 3"><img src="galeri/gulme.jpg" alt="" loading="lazy"><span class="cap">Gülme krizi<small>Hafta 3</small></span></button>
+    <button class="g box" data-c="Sohbet" data-s="Hafta 3"><img src="galeri/sohbet.jpg" alt="" loading="lazy"><span class="cap">Sohbet<small>Hafta 3</small></span></button>
+    <button class="g box" data-c="Bir soru" data-s="Hafta 3"><img src="galeri/soru.jpg" alt="" loading="lazy"><span class="cap">Bir soru<small>Hafta 3</small></span></button>
+    <button class="g box" data-c="Telefon" data-s="Hafta 3"><img src="galeri/telefon.jpg" alt="" loading="lazy"><span class="cap">Telefon<small>Hafta 3</small></span></button>
+    <button class="g box" data-c="Kafede" data-s="Hafta 2 · aynı kare"><img src="galeri/kafe1.jpg" alt="" loading="lazy"><span class="cap">Kafede<small>Hafta 2 · aynı kare</small></span></button>
+    <button class="g box" data-c="İlk bölüm" data-s="Hafta 1"><img src="galeri/hafta1.jpg" alt="" loading="lazy"><span class="cap">İlk bölüm<small>Hafta 1</small></span></button>
   </div>
-  <button class="btn ghost more" id="more" aria-expanded="false">Tümünü gör (8)</button>
+  <div class="galnav"><button class="btn ghost" id="gprev" aria-label="Önceki">&lt;</button><div class="dots" id="dots"></div><button class="btn ghost" id="gnext" aria-label="Sonraki">&gt;</button></div></div>
 
   <div class="sec" id="not">Not</div>
   <div class="notewrap"><img class="spr sit" src="karakter/arkadan.png" alt=""><div class="note box">Her hafta yeni bir bölüm geliyor. Acele yok. İstediğin zaman, istediğin bölüme dönebilirsin.<small>— Yusuf</small></div></div>
@@ -141,8 +153,15 @@ tick(); setInterval(tick, 20000);
 const lb = document.getElementById('lb');
 document.getElementById('gal').onclick = e => { const g = e.target.closest('.g'); if(!g) return; lbi.src = g.querySelector('img').src; lbc.textContent = g.dataset.c; lbs.textContent = g.dataset.s; lb.classList.add('on'); };
 lb.onclick = () => lb.classList.remove('on');
-const more = document.getElementById('more'), gal = document.getElementById('gal');
-more.onclick = () => { const o = gal.classList.toggle('open'); more.textContent = o ? 'Daha az göster' : 'Tümünü gör (8)'; more.setAttribute('aria-expanded', o); if(!o) document.getElementById('galeri').scrollIntoView({behavior:'smooth'}); };
+const gal = document.getElementById('gal'), gs = [...gal.querySelectorAll('.g')], dots = document.getElementById('dots');
+dots.innerHTML = gs.map(() => '<i></i>').join('');
+function galCur(){ const r = gal.getBoundingClientRect(), mid = r.left + r.width/2; let bi = 0, bd = 1e9;
+  gs.forEach((g, i) => { const b = g.getBoundingClientRect(), d = Math.abs(b.left + b.width/2 - mid); if(d < bd){ bd = d; bi = i; } });
+  gs.forEach((g, i) => g.classList.toggle('cur', i === bi)); [...dots.children].forEach((d, i) => d.classList.toggle('on', i === bi)); return bi; }
+const galGo = i => { const g = gs[Math.max(0, Math.min(gs.length - 1, i))]; gal.scrollTo({left:g.offsetLeft - (gal.clientWidth - g.clientWidth)/2, behavior:'smooth'}); };
+gal.addEventListener('scroll', () => requestAnimationFrame(galCur), {passive:true});
+document.getElementById('gprev').onclick = () => galGo(galCur() - 1); document.getElementById('gnext').onclick = () => galGo(galCur() + 1);
+galCur();
 document.addEventListener('keydown', e => { if(e.key === 'Escape') lb.classList.remove('on'); });
 </script>
 </body>
