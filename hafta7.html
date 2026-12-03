@@ -90,7 +90,7 @@ async function save(){
 }
 async function main(){
   scene('kadikoy');
-  await new Promise(r => { const c = card(`<h2>HAFTA 6</h2><h1>Cevapla Bakalım</h1><p>Bu bölüm biraz iddialı.</p>
+  await new Promise(r => { const c = card(`<h2>HAFTA 7</h2><h1>Cevapla Bakalım</h1><p>Bu bölüm biraz iddialı.</p>
     <p class="m">Soruların hepsi benimle ilgili. Düşün, sonra dürüstçe cevap ver.</p><button class="btn g" id="go">Başla</button>`);
     c.querySelector('#go').onclick = () => { c.classList.add('gone'); r(); }; });
   await sleep(500);
