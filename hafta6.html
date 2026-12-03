@@ -383,8 +383,8 @@ function gameWool(){
         let cur = 0; while(got < cap){ const i = scan(C, c, cur); if(i < 0) break; C[i].shift(); cur = i + 1; got++; total--; }
         if(got < 6 && S.length && S[S.length - 1].c === c) S[S.length - 1].n += got; else S.push({c, n:got}); }
       const B = Array.from({length:NC}, () => []); S.forEach((sp, i) => B[i % NC].push(sp)); return B; }
-    let cols, B, slots, off, thr, iv, raf2, state, NS, sprites = {}, cs = 0;
-    function reset(){ cols = mkCols(); B = genBoard(); NS = fails >= 2 ? 8 : 7; slots = Array(NS).fill(null); off = Array(WN).fill(0); thr = []; state = 'play'; drawBoard(); drawTray(); }
+    let cols, B, slots, off, thr, iv, raf2, state, NS, sprites = {}, cs = 0, stuckT = 0;
+    function reset(){ cols = mkCols(); B = genBoard(); NS = fails >= 2 ? 8 : 7; slots = Array(NS).fill(null); off = Array(WN).fill(0); thr = []; state = 'play'; stuckT = 0; drawBoard(); drawTray(); }
     function drawBoard(){ board.innerHTML = '';
       B.forEach((col, x) => { const d = document.createElement('div'); d.className = 'wcol';
         for(let k = 0; k < 4; k++){ const t = document.createElement('div'); t.className = 'wtile'; const sp = col[k];
@@ -403,7 +403,10 @@ function gameWool(){
         const n = s.el && s.el.querySelector('.n'); if(n) n.textContent = s.need - s.got;
         if(s.got >= s.need){ s.done = true; good(); drawTray(); setTimeout(() => { slots[si] = null; drawTray(); }, 330); } });
       if(cols.every(c => !c.length)){ state = 'won'; return win(); }
-      if(!any && slots.every(s => s && !s.done)){ state = 'lost'; return lose(); } }
+      // raf dolu diye hemen bitme: makaralar çekmeye devam ediyorsa bekle; ancak 1.5 sn boyunca hiçbir makara hiç ilmek çekemezse düğüm
+      const stuck = !any && slots.every(s => s && !s.done) && off.every(o => o === 0);
+      stuckT = stuck ? (stuckT || performance.now()) : 0;
+      if(stuckT && performance.now() - stuckT > 1500){ state = 'lost'; return lose(); } }
     function fit(cv){ const r = cv.getBoundingClientRect(), d = window.devicePixelRatio || 1; cv.width = Math.round(r.width*d); cv.height = Math.round(r.height*d); }
     function makeSprites(){ cs = wc.width/WN; const S = Math.ceil(cs) + 1;
       WCOL.forEach((c, i) => { const o = document.createElement('canvas'); o.width = S; o.height = S; const g = o.getContext('2d');
