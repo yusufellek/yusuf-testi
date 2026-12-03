@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kapı ve Kuş · Bu her neyse</title>
+<script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+:root{--ink:#16120f;--paper:#f6efdc;--gold:#f3c94b;--sky:#cfe1f7;--muted:#b9b1c8}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b090e;color:var(--paper);font-family:'VT323',monospace;overflow:hidden}
+.stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:#000}
+@supports not (aspect-ratio:9/16){.stage{width:min(100vw,56.25vh)}}
+.bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated;opacity:0;transition:opacity 1.4s ease}
+.bg.on{opacity:1}
+canvas.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated}
+.vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 50%,rgba(0,0,0,.55))}
+.bars:before,.bars:after{content:'';position:absolute;left:0;right:0;height:0;background:#000;z-index:8;transition:height 1s ease}
+.bars:before{top:0}.bars:after{bottom:0}
+.bars.cine:before,.bars.cine:after{height:7%}
+.hands{position:absolute;inset:0;width:100%;height:100%;image-rendering:pixelated;transform:translateY(40%);transition:transform 1.4s cubic-bezier(.3,.7,.2,1);pointer-events:none}
+.hands.up{transform:none}
+.bird{position:absolute;width:16%;image-rendering:pixelated;pointer-events:none;transition:left 2.6s cubic-bezier(.4,0,.3,1),top 2.6s cubic-bezier(.4,0,.3,1);z-index:4}
+.narr{position:absolute;left:8%;right:8%;top:16%;z-index:6;text-align:center;font-size:clamp(22px,6vw,30px);line-height:1.1;text-shadow:2px 2px 0 #000,0 0 18px rgba(0,0,0,.8)}
+.narr p{margin:0 0 10px;opacity:0;transition:opacity 1.2s}
+.narr p.on{opacity:1}
+.knock{position:absolute;left:0;right:0;top:40%;z-index:6;text-align:center;font-family:'Pixelify Sans';font-size:clamp(30px,9vw,46px);color:var(--gold);text-shadow:3px 3px 0 var(--ink);opacity:0}
+.knock.on{animation:kn 1.6s steps(8) forwards}
+@keyframes kn{0%{opacity:0;transform:scale(.8)}20%{opacity:1;transform:scale(1.1)}80%{opacity:1}100%{opacity:0}}
+.shake{animation:sh .12s linear 3}
+@keyframes sh{25%{transform:translate(calc(-50% - 4px),-50%)}75%{transform:translate(calc(-50% + 4px),-50%)}}
+.box{position:absolute;left:4%;right:4%;bottom:7.5%;z-index:9;background:rgba(31,28,40,.95);border:3px solid var(--ink);box-shadow:4px 4px 0 rgba(0,0,0,.6);padding:12px;animation:up .35s steps(4)}
+@keyframes up{from{transform:translateY(18px);opacity:0}}
+.box .k{font-family:'Pixelify Sans';font-size:12px;color:var(--gold);letter-spacing:.08em;margin-bottom:6px;display:flex;justify-content:space-between}
+.box .q{font-size:clamp(21px,5.6vw,26px);line-height:1.05;margin-bottom:10px}
+.box textarea{width:100%;font-family:'VT323';font-size:21px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:6px 8px;resize:none;outline:none}
+.row{display:flex;flex-wrap:wrap;gap:7px;margin-top:8px}
+.btn{font-family:'VT323';font-size:20px;background:var(--sky);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.5);padding:4px 11px;cursor:pointer}
+.btn.g{background:var(--gold)}.btn.x{background:#cfcac2}
+.btn.opt{background:var(--paper);text-align:left}
+.warn{border:1px solid rgba(232,190,120,.55);background:rgba(232,190,120,.08);border-radius:10px;padding:12px 14px;margin:6px 0 14px;text-align:left;font-size:.95em;line-height:1.5}.warn b{display:block;color:#e8be78;letter-spacing:.12em;font-size:.78em;margin-bottom:4px;text-transform:uppercase}
+.box.yb{background:rgba(246,239,220,.97);color:var(--ink)}.box.yb .k{color:#3a5a9a}
+.card{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:28px;background:rgba(11,9,14,.86);transition:opacity 1s}
+.card.gone{opacity:0;pointer-events:none}
+.card h1{margin:0;font-family:'Pixelify Sans';font-size:clamp(30px,9vw,42px);color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+.card h2{margin:0;font-family:'Pixelify Sans';font-size:12px;letter-spacing:.25em;color:var(--muted)}
+.card p{margin:0;font-size:clamp(20px,5.4vw,24px);line-height:1.1;max-width:420px}
+.card .m{color:var(--muted);font-size:clamp(17px,4.6vw,20px)}
+.home{position:absolute;top:10px;right:10px;z-index:30;width:34px;height:34px;background:var(--gold);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="stage bars" id="stage">
+  <img class="bg" id="bgA" alt=""><img class="bg" id="bgB" alt="">
+  <canvas class="fx" id="fx" width="270" height="480"></canvas>
+  <img class="hands" id="hands" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAQ4AAAHgCAYAAABU/4NXAAAFDklEQVR4Xu3dMY7TQBSAYUBU1NQIcRROwBEoOBYFR+AEHAUhampa0GplkQ1OMs/jJDPvfV+JYm9ij/8872aXZ88AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAADg2HOHpN+vb1/+HO/l9fuPju0gnJ/9vdh/l7WsLcoHp/6d23J+rsO7YoeWOLRMHt4Rz9t6fPY6P/zPxLFRy6JsmTy8I8aj0XNcj7WeR54ycWywZbGtTR4t+8kwsdx6Ymg5rsdajjP/mDjupHVxX3rc6BPL1ud36XUvWh/HvkwcQT0LdXlX27KPe04sM00MW47tYu0Ys044gnoXZu/2W95pT10QPc/l0sUW2ffh84tst3a70bt9cDmU5VYloGdRPujdfks0Tn3daz6X6L6jjz+ldz+921ciHJPZurgPt9u6j5YLduu+t27HfQjHRLJfXNlfXybu6QIs7Px8g7SNiaORaNTgPLcRDiBMOIAw4QDChAMIEw4gTDiAMOEAwoQDCBMOIEw4Gv38/qPxkXPqfX2zb0+McMABv6vSRjiAMOEAwoSjgd+YrOPhXDvfl728/JC6LKC6lnPvex7rhGOFYLAQkHVuVY5cKxq9P67kvq61LmYlHAdGXhy94endnv3+Sn0GblUsCALcujwqP3GMPGUwrurrpnQ4qp98+lReP2XDUfmks5+q66jk/6tS9WRzPdU+71Fu4hANrqHauioXDqBfqVuVau8K5+z5uY437972r8QkqtyylAlHxWjsGYetKkalQjx8ACyJESKxZu15VYxJNiUmjqzTxqixiMgakexTh4ljMhlicejw9WSNSEbpJ44s00a2YJyTJSCZpw4Tx+AqBWOxvOYsAcnI5zgGVjEap25jGEvqcMx8m1I9GsfTx4xmXn+XpA7HrETjKcdjPMIxGBfJOsdlLMIBhAkHECYcQJhwAGHCMRgfelrnuIxFOAbkInnK8RiPcAzKxfLIcRiTcAys+kVT/fWPzC+5DW65eCp9AEowxicck6gQEMGYh3BM5vDiyjCFiMWchGNis0ZELOYnHEmsXYwjTCQikZNwJHbuot0zKuJQj3AU5WKnh89xAGHCAYQJBxAmHECYcABhwgGE+XHsjX36+urGX7GOzx9+13mxd2biAMKEAwgTDiBMOIAw4QDChAMIEw4gTDiAMOEAwoQDCBMOIEw4gDDhAMKEAwgTDiBMOIAw4QDChAMIEw4g7C/awbgorp+cQgAAAABJRU5ErkJggg==" alt="">
+  <img class="bird" id="bird" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAQCAYAAAAS7Y8mAAAA0UlEQVR4XmNgoBeIqljwnxp2MWEzhBqGMxIyeFlHAlY1IFAxbR+K7zqynOBqsboYGeByPbqh6BZhNRjdleiGoxs6py4M7haYHE5vYnOpnJwcwXitEKljEAg7wogzKLCF7aNHj8CYEPiwyuY/EylhCAOEDAe5mAWkGJfhxHgdHYAMBYmBCXSD0Q2sMML0fsc5zPDGmdxA4YoettgMBSctNMuQDQUBeOQhGwhThMtQGIDJoxsKDwpcAJQm8RkOCg5shhI0GAY+nMAsmAQscGd1mgIAnD5cNgbyeAoAAAAASUVORK5CYII=" alt="" style="left:-20%;top:20%">
+  <div class="vig"></div>
+  <div class="narr" id="narr"></div>
+  <div class="knock" id="knock">Tak. Tak. Tak.</div>
+  <a class="home" href="index.html" aria-label="Ana sayfa"><svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="4" y="0" width="1" height="1" fill="#16120f"/><rect x="3" y="1" width="3" height="1" fill="#16120f"/><rect x="2" y="2" width="5" height="1" fill="#16120f"/><rect x="1" y="3" width="7" height="1" fill="#16120f"/><rect x="2" y="4" width="5" height="5" fill="#16120f"/><rect x="4" y="6" width="1" height="3" fill="#f3c94b"/></svg></a>
+  <div class="card" id="card"></div>
+</div>
+<script>
+const IMG = {rain:'data:image/png;base64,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', door:'data:image/png;base64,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', sky:'data:image/png;base64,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', deep:'data:image/png;base64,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', b0:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAQCAYAAAAS7Y8mAAAA0UlEQVR4XmNgoBeIqljwnxp2MWEzhBqGMxIyeFlHAlY1IFAxbR+K7zqynOBqsboYGeByPbqh6BZhNRjdleiGoxs6py4M7haYHE5vYnOpnJwcwXitEKljEAg7wogzKLCF7aNHj8CYEPiwyuY/EylhCAOEDAe5mAWkGJfhxHgdHYAMBYmBCXSD0Q2sMML0fsc5zPDGmdxA4YoettgMBSctNMuQDQUBeOQhGwhThMtQGIDJoxsKDwpcAJQm8RkOCg5shhI0GAY+nMAsmAQscGd1mgIAnD5cNgbyeAoAAAAASUVORK5CYII=', b1:'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABYAAAAQCAYAAAAS7Y8mAAAAyUlEQVR4XmNgGAVQwEhJSFRM2/cfWX9HlhPcPCZyDUY3FASQxcgyGN3QOXVhcPfB5IgKCmyuwwUqROoYBMKOMLLgVIHmNVLAh1U2/5miKhagRAAMkOJKdAB3MS7DHz16hNOhcnJyWOVAhoIkmJZ1JGCEMy5NMDAtALt9OJMbyBKYRdhcCzIQZmiFEapvkA0FuxhmN7LL0RWBADZXwgzHph5sMLbgQAbYDAWBjnNyWA0FAazpGBaZMAs/nMBMOQIWmHFDEOBKJaQAAMVzTKiAgKagAAAAAElFTkSuQmCC'};
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
+const DEEP = [
+ {q:'Beni üç kelimeyle anlatsan, hangi üç kelimeyi seçerdin?', y:'Dürüst. Güzel kalpli. Tertemiz.'},
+ {q:'Hayatında Yusuf ne gibi?', y:'Yakın olmadığım en yakınım.'},
+ {q:'Bende en çok neyi seviyorsun? Peki seni en çok ne yoruyor, neyi değiştirmek isterdin?', y:'Sevdiğim şeyi tek tek söyleyemem, ne desem diğeri eksik kalıyor. Yoran şey ilgisizliği. Değiştirmek istediğim de ilgisi.'},
+ {q:'Benden bir mesaj gelince ilk ne hissediyorsun? Sevinç, rahatlık, yorgunluk, yoksa bir görev gibi mi?', y:'Heyecan, merak.'},
+ {q:'Benimle konuşurken kendin gibi mi hissediyorsun, yoksa dikkatli olmak zorunda mı kalıyorsun?', y:'Sabretmesi gereken bir sığıntı gibi hissediyorum. Hep dikkatli olmak zorundaymışım gibi.'},
+ {q:'Konuşmalarımızın sana iyi geldiği bir an var mı? Ya ağır geldiği bir an?', y:'Onun da konuşmak istediği her an iyi. Hayatında olmak, merak ettiğim ya da sadece özlediğim için kurduğum iletişimlerde, o an orada olmamam gerektiğini hissettiğim her an ağır geliyor.'},
+ {q:'Benden bir şey bekliyormuşum gibi hissediyor musun? Benim sana karşı hislerim seni yoruyor mu?', y:'Maalesef bekliyorum. Beklediğim için tavırları yoruyor.'},
+ {q:'Hiç "keşke bu kadar yakın olmasaydık" diye düşündüğün oldu mu?', y:'Olmadı.'},
+ {q:'Bu arkadaşlığı sen mi sürdürüyorsun, ben mi?', y:'Ben.'},
+ {q:'Bir yıl sonra hayatında benim yerim neresi olsun isterdin?', y:'Yapacak bir şey yok artık derdim.'},
+ {q:'Bir yıl sonra hâlâ Yusuf ile konuşacağını düşünüyor musun?', y:'Evet.', yesno:true},
+ {q:'Beni kırmamak için söylemediğin bir şey söyle.', y:'Söylenebilecek her şeyi söyledim, maalesef.'}
+];
+const A = {};
+let dn = 0;
+
+/* ---------- arka plan & efektler ---------- */
+let cur = 'A';
+function bg(src){ const nx = cur === 'A' ? 'B' : 'A'; const n = $('bg' + nx), o = $('bg' + cur);
+  n.src = src; n.classList.add('on'); o.classList.remove('on'); cur = nx; }
+const fx = $('fx').getContext('2d'); let mode = 'none', t0 = performance.now();
+const drops = Array.from({length:150}, () => ({x:Math.random()*300-15, y:Math.random()*480, s:180+Math.random()*120}));
+const stars = Array.from({length:30}, () => ({x:40+Math.random()*190, y:40+Math.random()*170, p:Math.random()*6}));
+(function loop(now){ const t = (now - t0)/1000; fx.clearRect(0,0,270,480);
+  if(mode === 'rain' || mode === 'heavy'){ fx.fillStyle = 'rgba(170,190,225,.75)';
+    for(const d of drops){ const y = (d.y + t*d.s) % 500 - 10; const x = d.x - y*0.06; fx.fillRect(Math.round(x), Math.round(y), 1, mode === 'heavy' ? 7 : 5); } }
+  if(mode === 'deep'){ for(const s of stars){ const b = .5 + .5*Math.sin(t*1.7 + s.p); if(b > .3){ fx.fillStyle = `rgba(255,248,225,${b})`; fx.fillRect(s.x|0, s.y|0, 1, 1); } }
+    const fl = .85 + .15*Math.sin(t*9)*Math.sin(t*3.3); const g = fx.createRadialGradient(205,330,2,205,330,70*fl);
+    g.addColorStop(0,'rgba(255,200,120,.55)'); g.addColorStop(1,'rgba(255,200,120,0)'); fx.fillStyle = g; fx.fillRect(120,250,170,160);
+    fx.fillStyle = '#efe6d0'; fx.fillRect(200,330,10,26); fx.fillStyle = `rgba(255,${190+40*fl|0},90,1)`; fx.fillRect(203,(322-3*fl)|0,4,(8+3*fl)|0); }
+  requestAnimationFrame(loop); })(performance.now());
+let flap; function birdFlap(on){ clearInterval(flap); if(on){ let f = 0; flap = setInterval(() => $('bird').src = (f++ % 2) ? IMG.b1 : IMG.b0, 140); } else $('bird').src = IMG.b0; }
+function knockSound(){ try{ const ac = new (window.AudioContext || window.webkitAudioContext)();
+  [0, .35, .7].forEach(d => { const o = ac.createOscillator(), g = ac.createGain(); o.type = 'sine'; o.frequency.setValueAtTime(140, ac.currentTime + d); o.frequency.exponentialRampToValueAtTime(60, ac.currentTime + d + .12);
+    g.gain.setValueAtTime(.6, ac.currentTime + d); g.gain.exponentialRampToValueAtTime(.001, ac.currentTime + d + .18); o.connect(g).connect(ac.destination); o.start(ac.currentTime + d); o.stop(ac.currentTime + d + .2); }); }catch(e){} }
+
+/* ---------- yazı & sorular ---------- */
+async function narr(lines, hold = 1500){ const n = $('narr'); n.innerHTML = lines.map(l => `<p>${l}</p>`).join('');
+  for(const p of n.querySelectorAll('p')){ p.classList.add('on'); await sleep(hold); } }
+const clearNarr = () => $('narr').innerHTML = '';
+function closeBox(){ document.querySelectorAll('.box').forEach(b => b.remove()); }
+function ask({key, label, q, opts, text = true, pas = false}){
+  return new Promise(res => { closeBox();
+    const b = document.createElement('div'); b.className = 'box';
+    b.innerHTML = `<div class="k"><span>${label}</span></div><div class="q">${q}</div>
+      ${opts ? `<div class="row">${opts.map(o => `<button class="btn opt" data-v="${o}">${o}</button>`).join('')}</div>` : ''}
+      ${text ? `<textarea rows="3" placeholder="${opts ? 'Ya da kendi cevabın...' : 'Cevabın...'}"></textarea>` : ''}
+      <div class="row" style="justify-content:flex-end">${pas ? '<button class="btn x" data-p>Pas</button>' : ''}${text ? '<button class="btn g" data-ok>Devam</button>' : ''}</div>`;
+    $('stage').appendChild(b);
+    const done = v => { A[key] = v; closeBox(); res(v); };
+    b.querySelectorAll('[data-v]').forEach(x => x.onclick = () => done(x.dataset.v));
+    const ok = b.querySelector('[data-ok]'), ta = b.querySelector('textarea');
+    if(ok) ok.onclick = () => { const v = ta.value.trim(); if(v) done(v); else ta.focus(); };
+    const p = b.querySelector('[data-p]'); if(p) p.onclick = () => done('(pas)');
+  });
+}
+function yusuf(txt, hd = "YUSUF'UN CEVABI"){ return new Promise(res => { closeBox(); const b = document.createElement('div'); b.className = 'box yb';
+  b.innerHTML = `<div class="k"><span>${hd}</span></div><div class="q">${txt}</div><div class="row" style="justify-content:flex-end"><button class="btn g">Devam</button></div>`;
+  $('stage').appendChild(b); b.querySelector('button').onclick = () => { closeBox(); res(); }; }); }
+async function deep(n){ for(let i = 0; i < n && dn < DEEP.length; i++){ dn++; const D = DEEP[dn - 1], lab = `SORU ${dn} / ${DEEP.length}`;
+    if(D.yesno){
+      const v = await ask({key:'d' + dn, label:lab, q:D.q, opts:['Evet', 'Hayır'], text:false});
+      if(v === 'Evet') await ask({key:'d' + dn + 'b', label:lab, q:'Bunu istiyor musun?', opts:['Evet', 'Hayır', 'Emin değilim'], text:false});
+      else if(v === 'Hayır') await yusuf('Hayır cevabına bir şey ekleyemedim. Ne diyebilirim, bulamadım.', "YUSUF'UN NOTU");
+    } else await ask({key:'d' + dn, label:lab, q:D.q});
+    await sleep(300); if(!D.yesno){ await yusuf(D.y); await sleep(300); } } }
+function card(html){ const c = $('card'); c.innerHTML = html; c.classList.remove('gone'); return c; }
+const hideCard = () => $('card').classList.add('gone');
+const btnWait = id => new Promise(r => $(id).onclick = r);
+
+/* ---------- sahneler ---------- */
+async function sceneRain(){
+  $('stage').classList.add('cine'); bg(IMG.rain); mode = 'rain'; await sleep(1500);
+  await narr(['Bir akşam. Evdesin.', 'Dışarıda yağmur yağıyor, çayın soğumak üzere.', 'Pencereden şehri izliyorsun.'], 1800);
+  await sleep(1200); clearNarr(); mode = 'heavy';
+  knockSound(); $('knock').classList.remove('on'); void $('knock').offsetWidth; $('knock').classList.add('on');
+  $('stage').classList.add('shake'); setTimeout(() => $('stage').classList.remove('shake'), 400); await sleep(1800);
+  await ask({key:'kapi_kim', label:'HAYAL ET', q:'Kapı çalıyor. Bu saatte kim olabilir?'});
+  bg(IMG.door); mode = 'none'; await sleep(1600);
+  await ask({key:'kapi_acar', label:'HAYAL ET', q:'Kapının önündesin. Ne yaparsın?', opts:['Hemen açarım', 'Önce kim olduğuna bakarım', 'Açmam, sesimi çıkarmam']});
+  await ask({key:'kapi_soz', label:'HAYAL ET', q:'Kapıyı açtığını düşün. İlk ne söylersin?'});
+  $('stage').classList.remove('cine');
+}
+async function sceneBird(){
+  $('stage').classList.add('cine'); bg(IMG.sky); mode = 'none'; await sleep(1500);
+  await narr(['Bir sabah. Balkondasın.', 'Hava serin, şehir yeni uyanıyor.'], 1800); await sleep(800);
+  const bd = $('bird'); birdFlap(true); bd.style.transition = 'none'; bd.style.left = '-20%'; bd.style.top = '12%'; void bd.offsetWidth; bd.style.transition = '';
+  bd.style.left = '55%'; bd.style.top = '30%'; await sleep(2700);
+  clearNarr(); await narr(['Küçük bir kuş etrafında dönüyor...'], 1500);
+  $('hands').classList.add('up'); await sleep(1300);
+  bd.style.left = '42%'; bd.style.top = '80%'; await sleep(2700); birdFlap(false); clearNarr();
+  await narr(['...ve avucuna konuyor.'], 1200);
+  await ask({key:'kus_tur', label:'HAYAL ET', q:'Avucundaki kuş nasıl bir kuş?'});
+  await ask({key:'kus_ne', label:'HAYAL ET', q:'Ne yaparsın?', opts:['Avucumda tutarım', 'Bir süre seyreder, sonra bırakırım', 'Hemen uçmasına izin veririm']});
+  clearNarr(); birdFlap(true); bd.style.left = '110%'; bd.style.top = '6%'; await sleep(2600); birdFlap(false);
+  await ask({key:'kus_his', label:'HAYAL ET', q:'Kuş uçup gitti. Ne hissediyorsun?'});
+  $('hands').classList.remove('up'); $('stage').classList.remove('cine');
+}
+function toDeep(){ bg(IMG.deep); mode = 'deep'; }
+
+async function save(){
+  const L = {kapi_kim:'Kapıdaki kim', kapi_acar:'Kapıyı açar mı', kapi_soz:'Kapıyı açınca ilk söz', kus_tur:'Avucundaki kuş', kus_ne:'Kuşla ne yapar', kus_his:'Kuş gidince'};
+  const ozet = Object.keys(A).map(k => (k[0] === 'd' ? (k.endsWith('b') ? 'Bunu istiyor musun?' : DEEP[+k.slice(1) - 1].q) : L[k]) + '\n' + A[k]).join('\n\n');
+  try{ if(window.SCRIPT_URL) await fetch(window.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({unvan:'Kapı ve Kuş', diger:A, ozet})}); return true; }catch(e){ return false; }
+}
+
+async function main(){
+  toDeep();
+  card(`<h2>BİR BÖLÜM DAHA</h2><h1>Kapı ve Kuş</h1><div class="warn"><b>Başlamadan önce</b>Bu bölüm biraz sert. Bazı sorular da, bazı cevaplar da insanı zorlayabilir, tahammülünü sınayabilir. Ama burada dürüstlük her şeyden önemli. Güzel görünen cevap değil, gerçek olan lazım. Benim cevaplarım da öyle.</div>
+    <p>Bu bölümde bazen hayal edeceksin, bazen dürüst olacaksın.</p>
+    <p class="m">Her sorudan sonra Yusuf\'un aynı soruya verdiği cevabı göreceksin. Senin cevaplarını da yalnızca o görecek.</p><button class="btn g" id="go">Başla</button>`);
+  await btnWait('go'); hideCard(); await sleep(900);
+  await deep(3);
+  await sceneRain(); toDeep(); await sleep(1200);
+  await deep(4);
+  await sceneBird(); toDeep(); await sleep(1200);
+  await deep(5);
+  closeBox(); const ok = await save();
+  card(`<h2>SON</h2><h1>Teşekkürler</h1><p>Dürüst olduğun için.</p><p class="m">${ok ? 'Cevapların Yusuf\'a ulaştı.' : 'Cevaplar gönderilemedi, Yusuf\'a haber ver.'}</p>`);
+}
+main();
+</script>
+</body>
+</html>
