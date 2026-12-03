@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>İddialı · Bu her neyse</title>
+<title>Cevapla Bakalım · Bu her neyse</title>
 <script src="config.js"></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
 <style>
@@ -86,11 +86,11 @@ function ask({key, label, q, opts}){
 }
 async function save(){
   const ozet = Q.filter(x => A[x.k]).map(x => x.q + '\n' + A[x.k]).join('\n\n');
-  try{ if(window.SCRIPT_URL) await fetch(window.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({unvan:'İddialı', diger:A, ozet})}); return true; }catch(e){ return false; }
+  try{ if(window.SCRIPT_URL) await fetch(window.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({unvan:'Cevapla Bakalım', diger:A, ozet})}); return true; }catch(e){ return false; }
 }
 async function main(){
   scene('kadikoy');
-  await new Promise(r => { const c = card(`<h2>HAFTA 6</h2><h1>İddialı</h1><p>Bu bölüm biraz iddialı.</p>
+  await new Promise(r => { const c = card(`<h2>HAFTA 6</h2><h1>Cevapla Bakalım</h1><p>Bu bölüm biraz iddialı.</p>
     <p class="m">Soruların hepsi benimle ilgili. Düşün, sonra dürüstçe cevap ver.</p><button class="btn g" id="go">Başla</button>`);
     c.querySelector('#go').onclick = () => { c.classList.add('gone'); r(); }; });
   await sleep(500);
