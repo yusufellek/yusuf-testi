@@ -1,0 +1,131 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Tatlı Turnuvası · Bu her neyse</title>
+<script src="config.js"></script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
+<style>
+:root{--ink:#16120f;--paper:#f6efdc;--gold:#f3c94b;--muted:#b9b1c8;--rose:#e88a8a}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0b090e;color:var(--paper);font-family:'VT323',monospace;overflow:hidden}
+.stage{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;aspect-ratio:9/16;max-width:100%;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#3a2433,#1a1018 70%)}
+@supports not (aspect-ratio:9/16){.stage{width:min(100vw,56.25vh)}}
+.top{position:absolute;left:0;right:0;top:0;padding:14px 54px 0 14px;font-family:'Pixelify Sans';z-index:5}
+.top b{display:block;color:var(--gold);font-size:13px;letter-spacing:.14em}
+.top span{font-size:15px;color:var(--muted)}
+.prog{position:absolute;left:14px;right:14px;top:56px;height:6px;background:rgba(255,255,255,.12);border:2px solid var(--ink);z-index:5}
+.prog i{display:block;height:100%;width:0;background:var(--gold);transition:width .4s}
+.arena{position:absolute;left:5%;right:5%;top:76px;bottom:3%;display:flex;flex-direction:column;gap:3%;z-index:3}
+.c{position:relative;flex:1;border:4px solid var(--ink);box-shadow:5px 5px 0 rgba(0,0,0,.55);overflow:hidden;cursor:pointer;background:#2a1d24;transition:transform .25s,opacity .35s,filter .35s}
+.c img{width:100%;height:100%;object-fit:cover;display:block;transition:transform 4s ease-out}
+.c:hover img{transform:scale(1.04)}
+.c .nm{position:absolute;left:0;right:0;bottom:0;padding:22px 12px 9px;background:linear-gradient(transparent,rgba(12,8,10,.88));font-family:'Pixelify Sans';font-size:clamp(22px,6.5vw,30px);text-shadow:2px 2px 0 var(--ink)}
+.c.win{transform:scale(1.03);border-color:var(--gold);box-shadow:0 0 0 3px var(--gold),5px 5px 0 rgba(0,0,0,.55)}
+.c.lose{opacity:.25;filter:grayscale(1);transform:scale(.96)}
+.vs{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:4;width:54px;height:54px;border-radius:50%;background:var(--gold);color:var(--ink);border:4px solid var(--ink);display:flex;align-items:center;justify-content:center;font-family:'Pixelify Sans';font-weight:700;font-size:20px;box-shadow:3px 3px 0 rgba(0,0,0,.5);pointer-events:none}
+.enter{animation:en .35s steps(5)}@keyframes en{from{transform:translateX(-14px);opacity:0}}
+.card{position:absolute;inset:0;z-index:20;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:12px;padding:24px;background:rgba(14,9,13,.94);overflow-y:auto;transition:opacity .6s}
+.card.gone{opacity:0;pointer-events:none}
+.card h1{margin:0;font-family:'Pixelify Sans';font-size:clamp(32px,9.5vw,46px);color:var(--gold);text-shadow:3px 3px 0 var(--ink)}
+.card h2{margin:0;font-family:'Pixelify Sans';font-size:12px;letter-spacing:.25em;color:var(--muted)}
+.card p{margin:0;font-size:clamp(19px,5.2vw,23px);line-height:1.12;max-width:420px}
+.card .m{color:var(--muted);font-size:clamp(16px,4.4vw,19px)}
+.btn{font-family:'VT323';font-size:21px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.5);padding:5px 14px;cursor:pointer}
+.pod{display:flex;align-items:flex-end;justify-content:center;gap:6px;width:100%;max-width:420px}
+.pod div{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;font-family:'Pixelify Sans';font-size:13px}
+.pod img{width:100%;aspect-ratio:1;object-fit:cover;border:3px solid var(--ink)}
+.pod .s{width:100%;background:#3a2a33;border:3px solid var(--ink);display:flex;align-items:center;justify-content:center;color:var(--gold);font-size:22px}
+.lst{width:100%;max-width:420px;text-align:left;font-size:18px;line-height:1.2}
+.lst b{font-family:'Pixelify Sans';font-size:11px;letter-spacing:.14em;color:var(--gold);display:block;margin-top:8px}
+.cmp{width:100%;max-width:420px;display:grid;grid-template-columns:28px 1fr 1fr;gap:3px 8px;text-align:left;font-size:18px}
+.cmp .h{font-family:'Pixelify Sans';font-size:11px;letter-spacing:.12em;color:var(--gold)}
+.cmp .eq{color:#8be08b}
+.cr{font-size:12px;color:#7e7488;max-width:420px}
+.code{font-family:'VT323';font-size:20px;background:var(--paper);color:var(--ink);border:3px solid var(--ink);padding:6px 10px;word-break:break-all;user-select:all}
+.home{position:absolute;top:10px;right:10px;z-index:30;width:34px;height:34px;background:var(--gold);border:3px solid var(--ink);display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div class="stage" id="stage">
+  <div class="top"><b id="rnd">TATLI TURNUVASI</b><span id="sub"></span></div>
+  <div class="prog"><i id="prog"></i></div>
+  <div class="arena" id="arena"></div>
+  <a class="home" href="index.html" aria-label="Ana sayfa"><svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="4" y="0" width="1" height="1" fill="#16120f"/><rect x="3" y="1" width="3" height="1" fill="#16120f"/><rect x="2" y="2" width="5" height="1" fill="#16120f"/><rect x="1" y="3" width="7" height="1" fill="#16120f"/><rect x="2" y="4" width="5" height="5" fill="#16120f"/><rect x="4" y="6" width="1" height="3" fill="#f3c94b"/></svg></a>
+  <div class="card" id="card"></div>
+</div>
+<script>
+const D = [{"k": "kunefe", "n": "Künefe", "u": "https://images.unsplash.com/photo-1567244394476-cd3a920b65bb?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "baklava", "n": "Baklava", "u": "https://images.unsplash.com/photo-1617806501553-d3a6a3a7b227?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "sutlac", "n": "Sütlaç", "u": "https://images.unsplash.com/photo-1606728099646-68d5a0a4d423?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "kremkaramel", "n": "Krem karamel", "u": "https://images.unsplash.com/photo-1653988354010-39637252a2db?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "lokum", "n": "Lokum", "u": "https://images.unsplash.com/photo-1555148484-324aae683a86?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "profiterol", "n": "Profiterol", "u": "https://images.unsplash.com/photo-1606163050754-05a6a7530815?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "trilece", "n": "Trileçe", "u": "https://images.unsplash.com/photo-1673974798330-23e8f4c9ae05?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "cheesecake", "n": "Cheesecake", "u": "https://images.unsplash.com/photo-1774988867972-98caecc776d8?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "tiramisu", "n": "Tiramisu", "u": "https://images.unsplash.com/photo-1724116379273-ba32b70d112c?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "magnolia", "n": "Magnolia", "u": "https://images.unsplash.com/photo-1639330842151-8a92eb332b2d?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "dondurma", "n": "Dondurma", "u": "https://images.unsplash.com/photo-1621236924078-e6685b82c80e?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "katmer", "n": "Katmer", "u": "https://images.unsplash.com/photo-1654465442143-cd40c7649b0e?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "revani", "n": "Revani", "u": "https://images.unsplash.com/photo-1772469625117-412cb49042e6?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "brownie", "n": "Brownie", "u": "https://images.unsplash.com/photo-1777647364657-2319b02095de?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "sufle", "n": "Sufle", "u": "https://images.unsplash.com/photo-1617305855058-336d24456869?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}, {"k": "waffle", "n": "Waffle", "u": "https://images.unsplash.com/photo-1773533276932-4ee7ea1d6361?w=900&h=900&fit=crop&crop=entropy&q=80&auto=format"}];
+// Yusuf'un sıralaması (kod) — Yusuf oynadıktan sonra buraya eklenir
+const YUSUF = '';
+const SEED = ['kunefe','waffle','baklava','tiramisu','sutlac','cheesecake','kremkaramel','profiterol','lokum','sufle','trilece','katmer','magnolia','brownie','dondurma','revani'];
+const BY = Object.fromEntries(D.map(d => [d.k, d]));
+const IS_Y = /[?&#]yusuf/.test(location.href);
+const $ = id => document.getElementById(id), sleep = ms => new Promise(r => setTimeout(r, ms));
+const TOTAL = 16;  // 8 + 4 + 2 + 1 (3.lük) + 1 (final)
+let played = 0;
+D.forEach(d => { const i = new Image(); i.src = d.u; });
+function card(html){ const c = $('card'); c.innerHTML = html; c.classList.remove('gone'); return c; }
+function match(a, b, title, sub){
+  return new Promise(res => {
+    $('rnd').textContent = title; $('sub').textContent = sub; $('prog').style.width = (played/TOTAL*100) + '%';
+    const ar = $('arena'); ar.innerHTML = '';
+    const mk = d => { const c = document.createElement('div'); c.className = 'c enter'; c.innerHTML = `<img src="${d.u}" alt=""><div class="nm">${d.n}</div>`; ar.appendChild(c); return c; };
+    const ca = mk(BY[a]); const vs = document.createElement('div'); vs.className = 'vs'; vs.textContent = 'VS'; ar.appendChild(vs); const cb = mk(BY[b]);
+    let done = false;
+    const pick = (w, l, win, lose) => { if(done) return; done = true; w.classList.add('win'); l.classList.add('lose'); played++;
+      setTimeout(() => res([win, lose]), 650); };
+    ca.onclick = () => pick(ca, cb, a, b); cb.onclick = () => pick(cb, ca, b, a);
+  });
+}
+async function round(list, title){ const win = [], lose = [];
+  for(let i = 0; i < list.length; i += 2){ const [w, l] = await match(list[i], list[i+1], title, `Maç ${i/2 + 1} / ${list.length/2}`); win.push(w); lose.push(l); }
+  return [win, lose]; }
+async function intermission(t, s){ await new Promise(r => { const c = card(`<h2>SIRADAKİ</h2><h1>${t}</h1><p class="m">${s}</p><button class="btn" id="go">Devam</button>`); c.querySelector('#go').onclick = () => { c.classList.add('gone'); r(); }; }); }
+function encode(R){ return [R.r1, R.r2, R.r3, R.r4, ...R.q, ...R.s].map(k => SEED.indexOf(k).toString(16)).join(''); }
+function decode(code){ if(!code || code.length !== 16) return null; const a = code.split('').map(h => SEED[parseInt(h, 16)]); return {r1:a[0], r2:a[1], r3:a[2], r4:a[3], q:a.slice(4,8), s:a.slice(8)}; }
+const nm = k => BY[k].n;
+async function save(R){
+  const A = {t1:nm(R.r1), t2:nm(R.r2), t3:nm(R.r3), t4:nm(R.r4), t58:R.q.map(nm).join(', '), t916:R.s.map(nm).join(', ')};
+  const ozet = `1. ${A.t1}\n2. ${A.t2}\n3. ${A.t3}\n4. ${A.t4}\n5-8: ${A.t58}\n9-16: ${A.t916}`;
+  try{ if(window.SCRIPT_URL) await fetch(window.SCRIPT_URL, {method:'POST', mode:'no-cors', headers:{'Content-Type':'text/plain;charset=utf-8'}, body:JSON.stringify({unvan:IS_Y ? 'Tatlı Turnuvası (Yusuf)' : 'Tatlı Turnuvası', diger:A, ozet})}); return true; }catch(e){ return false; }
+}
+function tier(R, k){ if(k === R.r1) return 1; if(k === R.r2) return 2; if(k === R.r3) return 3; if(k === R.r4) return 4; if(R.q.includes(k)) return 5; return 9; }
+function podium(R){ const im = k => `<img src="${BY[k].u}" alt="">`;
+  return `<div class="pod"><div>${im(R.r2)}${nm(R.r2)}<span class="s" style="height:44px">2</span></div><div>${im(R.r1)}${nm(R.r1)}<span class="s" style="height:64px">1</span></div><div>${im(R.r3)}${nm(R.r3)}<span class="s" style="height:30px">3</span></div></div>`; }
+async function main(){
+  await new Promise(r => { const c = card(`<h2>HAFTA 8</h2><h1>Tatlı Turnuvası</h1><p>16 tatlı, tek şampiyon.</p>
+    <p class="m">İki tatlı karşı karşıya gelecek, hangisini daha çok seviyorsan ona dokun. Kazanan bir üst tura çıkar. Sonunda senin tatlı sıralaman çıkacak${IS_Y ? '.' : ', sonra Yusuf\'unkiyle karşılaştıracağız.'}</p><button class="btn" id="go">Başla</button>`);
+    c.querySelector('#go').onclick = () => { c.classList.add('gone'); r(); }; });
+  const [qf, s16] = await round(SEED, 'SON 16');
+  await intermission('Çeyrek Final', 'Kalan 8 tatlı.');
+  const [sf, q] = await round(qf, 'ÇEYREK FİNAL');
+  await intermission('Yarı Final', 'Kalan 4 tatlı. Burada elenenler üçüncülük için oynayacak.');
+  const [fin, semiL] = await round(sf, 'YARI FİNAL');
+  await intermission('Üçüncülük Maçı', 'Yarı finalde elenen iki tatlı.');
+  const [[r3], [r4]] = await round(semiL, 'ÜÇÜNCÜLÜK MAÇI');
+  await intermission('Final', 'Şampiyonluk maçı.');
+  const [[r1], [r2]] = await round(fin, 'FİNAL');
+  $('prog').style.width = '100%';
+  const R = {r1, r2, r3, r4, q, s:s16};
+  const ok = await save(R);
+  const base = `<h2>ŞAMPİYON</h2><h1>${nm(r1)}</h1>${podium(R)}<div class="lst"><b>4.</b>${nm(r4)}<b>5-8.</b>${q.map(nm).join(', ')}<b>9-16.</b>${s16.map(nm).join(', ')}</div>`;
+  const cr = `<p class="cr">Fotoğraflar: Unsplash.</p>`;
+  if(IS_Y){ card(base + `<p class="m">Bu kodu Claude'a gönder, Ömür'ün sayfasına eklensin:</p><div class="code">${encode(R)}</div>` + cr); return; }
+  const Y = decode(YUSUF);
+  if(!Y){ card(base + `<p class="m">${ok ? 'Sıralaman Yusuf\'a ulaştı.' : 'Sonuç gönderilemedi, Yusuf\'a haber ver.'} Yusuf\'un sıralaması henüz eklenmedi.</p>` + cr); return; }
+  await new Promise(r => { const c = card(base + `<button class="btn" id="go">Yusuf'un sıralaması</button>`); c.querySelector('#go').onclick = () => r(); });
+  const rows = [['1', R.r1, Y.r1], ['2', R.r2, Y.r2], ['3', R.r3, Y.r3], ['4', R.r4, Y.r4]];
+  let sc = 0; SEED.forEach(k => { const a = tier(R, k), b = tier(Y, k); if(a === b) sc++; });
+  const pct = Math.round(sc/16*100), same = R.r1 === Y.r1;
+  card(`<h2>KARŞILAŞTIRMA</h2><h1>${same ? 'Aynı şampiyon!' : pct >= 50 ? 'Yakın damaklar' : 'Ayrı damaklar'}</h1>
+    <p class="m">Tatlıların ${sc}/16'sını aynı sıraya koymuşsunuz (%${pct}).</p>
+    <div class="cmp"><span class="h"></span><span class="h">ÖMÜR</span><span class="h">YUSUF</span>${rows.map(([n, a, b]) => `<span>${n}.</span><span class="${a === b ? 'eq' : ''}">${nm(a)}</span><span class="${a === b ? 'eq' : ''}">${nm(b)}</span>`).join('')}</div>
+    <div class="lst"><b>YUSUF 5-8.</b>${Y.q.map(nm).join(', ')}<b>YUSUF 9-16.</b>${Y.s.map(nm).join(', ')}</div>
+    <p class="m">${ok ? 'Sıralaman Yusuf\'a ulaştı.' : 'Sonuç gönderilemedi, Yusuf\'a haber ver.'}</p>` + cr);
+}
+main();
+</script>
+</body>
+</html>
