@@ -78,7 +78,7 @@ h1{font-family:'Pixelify Sans';font-weight:700;font-size:clamp(46px,14vw,74px);l
 .pair{display:flex;justify-content:space-between;align-items:flex-end;margin-top:6px}
 .pair .spr{height:110px}
 .more{align-self:center;margin-top:-6px;cursor:pointer}
-.ch.locked{cursor:not-allowed}.ch.locked .im{position:relative;filter:grayscale(.85) brightness(.45)}.ch.locked .lk{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}.ch.locked .lk canvas{width:44px;height:44px;image-rendering:pixelated;filter:brightness(2.2) drop-shadow(2px 2px 0 #000)}
+.ch.locked{cursor:not-allowed}.ch.locked .im{position:relative}.ch.locked .lk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);display:flex;flex-direction:column;gap:6px;align-items:center;justify-content:center;background:rgba(22,18,15,.72);border:3px solid #16120f;padding:10px 14px 8px}.ch.locked .lk b{font-family:'Pixelify Sans';font-size:15px;letter-spacing:.2em;color:#f6efdc;text-shadow:2px 2px 0 #000}.ch.locked .lk canvas{width:44px;height:44px;image-rendering:pixelated;filter:brightness(2.2) drop-shadow(2px 2px 0 #000)}
 </style>
 </head>
 <body>
@@ -108,11 +108,11 @@ h1{font-family:'Pixelify Sans';font-weight:700;font-size:clamp(46px,14vw,74px);l
     <a class="ch box" href="hafta1.html?v=8"><span class="tag">oynandı</span><div class="im" style="background-image:url(galeri/hafta1.jpg)"></div><div class="tx"><span class="wk">Hafta 1</span><strong>Ne kadar tanıyoruz?</strong></div></a>
     <a class="ch box" href="hafta2.html?v=8"><span class="tag">oynandı</span><div class="im" style="background-image:url(galeri/kafe1.jpg)"></div><div class="tx"><span class="wk">Hafta 2</span><strong>Bir hikâye</strong></div></a>
     <a class="ch box" href="hafta3.html?v=8"><span class="tag">oynandı</span><div class="im" style="background-image:url(galeri/bulut.jpg)"></div><div class="tx"><span class="wk">Hafta 3</span><strong>Bulutların altında</strong></div></a>
-    <a class="ch box" href="hafta6.html?v=13"><span class="tag new">yeni</span><div class="im" style="background-image:url(galeri/tepe.jpg)"></div><div class="tx"><span class="wk">Hafta 4</span><strong>Mini Oyun</strong></div></a>
-    <div class="ch box locked" aria-disabled="true"><span class="tag">kilitli</span><div class="im" style="background-image:url(galeri/bank.jpg)"><span class="lk"><canvas data-i="lock" width="12" height="12"></canvas></span></div><div class="tx"><span class="wk">Hafta 5</span><strong>Kapı ve Kuş</strong></div></div>
-    <a class="ch box" href="portre.html?v=14"><span class="tag new">yeni</span><div class="im" style="background-image:url(galeri/portre2.jpg)"></div><div class="tx"><span class="wk">Hafta 6</span><strong>Küçük Bir Portre</strong></div></a>
-    <a class="ch box" href="hafta7.html?v=8"><span class="tag new">yeni</span><div class="im" style="background-image:url(galeri/iddiali.jpg)"></div><div class="tx"><span class="wk">Hafta 7</span><strong>Cevapla Bakalım</strong></div></a>
-    <a class="ch box" href="hafta8.html?v=8"><span class="tag new">yeni</span><div class="im" style="background-image:url(galeri/tatli_kapak2.jpg)"></div><div class="tx"><span class="wk">Hafta 8</span><strong>Tatlı Turnuvası</strong></div></a>
+    <a class="ch box" data-k="hafta6" href="hafta6.html?v=13"><span class="tag new">oynanmamış</span><div class="im" style="background-image:url(galeri/tepe.jpg)"></div><div class="tx"><span class="wk">Hafta 4</span><strong>Mini Oyun</strong></div></a>
+    <div class="ch box locked" aria-disabled="true"><span class="tag">kilitli</span><div class="im" style="background-image:url(galeri/bank.jpg)"><span class="lk"><canvas data-i="lock" width="12" height="12"></canvas><b>KİLİTLİ</b></span></div><div class="tx"><span class="wk">Hafta 5</span><strong>Kapı ve Kuş</strong></div></div>
+    <a class="ch box" data-k="portre" href="portre.html?v=14"><span class="tag new">oynanmamış</span><div class="im" style="background-image:url(galeri/portre2.jpg)"></div><div class="tx"><span class="wk">Hafta 6</span><strong>Küçük Bir Portre</strong></div></a>
+    <a class="ch box" data-k="hafta7" href="hafta7.html?v=8"><span class="tag new">oynanmamış</span><div class="im" style="background-image:url(galeri/iddiali.jpg)"></div><div class="tx"><span class="wk">Hafta 7</span><strong>Cevapla Bakalım</strong></div></a>
+    <a class="ch box" data-k="hafta8" href="hafta8.html?v=8"><span class="tag new">oynanmamış</span><div class="im" style="background-image:url(galeri/tatli_kapak2.jpg)"></div><div class="tx"><span class="wk">Hafta 8</span><strong>Tatlı Turnuvası</strong></div></a>
   </div>
 
   <div class="secrow"><div class="sec" id="galeri">Galeri</div><img class="spr" src="karakter/muzik.png" alt="" style="height:72px"></div>
@@ -170,6 +170,14 @@ gal.addEventListener('scroll', () => requestAnimationFrame(galCur), {passive:tru
 document.getElementById('gprev').onclick = () => galGo(galCur() - 1); document.getElementById('gnext').onclick = () => galGo(galCur() + 1);
 galCur();
 document.addEventListener('keydown', e => { if(e.key === 'Escape') lb.classList.remove('on'); });
+</script>
+<script>
+(function(){ var K='oynandi_';
+  function mark(a){ var t=a.querySelector('.tag'); if(t){ t.textContent='oynandı'; t.classList.remove('new'); } }
+  document.querySelectorAll('a.ch[data-k]').forEach(function(a){ var k=K+a.dataset.k;
+    try{ if(localStorage.getItem(k)) mark(a); }catch(e){}
+    a.addEventListener('click',function(){ try{ localStorage.setItem(k,'1'); }catch(e){} mark(a); }); });
+})();
 </script>
 </body>
 </html>
