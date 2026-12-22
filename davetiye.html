@@ -68,6 +68,8 @@ h1{margin:0 0 10px;font-family:'Pixelify Sans';font-weight:700;font-size:clamp(3
 .wa{font-family:'Pixelify Sans';font-weight:700;font-size:18px;background:var(--gold);color:var(--ink);border:3px solid var(--ink);box-shadow:3px 3px 0 rgba(0,0,0,.5);padding:9px 16px;cursor:pointer;text-decoration:none}
 .again{font-family:'Pixelify Sans';font-size:16px;background:none;color:var(--muted);border:2px solid #4b4258;padding:9px 14px;cursor:pointer}
 @media (prefers-reduced-motion:reduce){.stk{animation:none}}
+.dinput{width:100%;font-family:'VT323';font-size:23px;background:#120d18;color:var(--paper);border:3px solid var(--ink);padding:10px;color-scheme:dark}
+.dinput::-webkit-calendar-picker-indicator{filter:invert(.9) sepia(1) saturate(4) hue-rotate(5deg)}
 </style>
 </head>
 <body>
@@ -99,8 +101,8 @@ h1{margin:0 0 10px;font-family:'Pixelify Sans';font-weight:700;font-size:clamp(3
   <div id="dateSec" style="display:none">
     <img class="stk sC" src="karakter/st6.png" alt="" aria-hidden="true">
     <div class="talimat">Tarihi seçiniz</div>
-    <div class="fldg"><label>GÜN</label><div class="chips" id="dayChips"><button class="chip" data-v="2 Ocak Cmt">2 Ocak Cmt</button><button class="chip" data-v="3 Ocak Paz">3 Ocak Paz</button><button class="chip" data-v="9 Ocak Cmt">9 Ocak Cmt</button><button class="chip" data-v="10 Ocak Paz">10 Ocak Paz</button><button class="chip" data-v="16 Ocak Cmt">16 Ocak Cmt</button><button class="chip" data-v="17 Ocak Paz">17 Ocak Paz</button></div></div>
-    <div class="fldg"><label>SAAT</label><div class="chips" id="timeChips"><button class="chip" data-v="20:00">20:00</button><button class="chip" data-v="20:30">20:30</button><button class="chip" data-v="21:00">21:00</button><button class="chip" data-v="21:30">21:30</button><button class="chip" data-v="22:00">22:00</button><button class="chip" data-v="22:30">22:30</button><button class="chip" data-v="23:00">23:00</button></div></div>
+    <div class="fldg"><label for="gun">GÜN</label><input type="date" id="gun" class="dinput"></div>
+    <div class="fldg"><label for="saat">SAAT</label><input type="time" id="saat" class="dinput" value="21:30"></div>
     <p class="err" id="err" aria-live="polite"></p>
     <button class="send" id="sendBtn">Gönder</button>
   </div>
@@ -126,16 +128,17 @@ document.getElementById('gateYes').onclick=function(){document.getElementById('g
 var cards=[].slice.call(document.querySelectorAll('.k[data-rule]'));
 cards.forEach(function(c){c.querySelector('.okbtn').onclick=function(){c.classList.add('ok');checkAll();};});
 function checkAll(){if(cards.every(function(c){return c.classList.contains('ok');})){var d=document.getElementById('dateSec');if(d.style.display==='none'){d.style.display='block';d.scrollIntoView({behavior:'smooth',block:'start'});}}}
-function wireChips(id,set){document.getElementById(id).addEventListener('click',function(e){var b=e.target.closest('.chip');if(!b)return;this.querySelectorAll('.chip').forEach(function(x){x.classList.remove('sel');});b.classList.add('sel');set(b.dataset.v);document.getElementById('err').textContent='';});}
-wireChips('dayChips',function(v){selDay=v;});
-wireChips('timeChips',function(v){selTime=v;});
+var gunI=document.getElementById('gun'), saatI=document.getElementById('saat');
+try{gunI.min=new Date().toISOString().slice(0,10);}catch(e){}
+function fmtDay(v){if(!v)return '';var d=new Date(v+'T00:00');return d.toLocaleDateString('tr-TR',{day:'numeric',month:'long',weekday:'long'});}
+[gunI,saatI].forEach(function(e){e.addEventListener('input',function(){document.getElementById('err').textContent='';});});
 var ov=document.getElementById('ov'),stream=document.getElementById('stream');
 var fh=document.getElementById('fh'),fd=document.getElementById('fd'),b3=document.getElementById('b3'),bl=document.getElementById('bl');
 var heart=document.getElementById('heart'),acts=document.getElementById('acts'),wa=document.getElementById('wa');
 var timers=[];function T(fn,ms){timers.push(setTimeout(fn,ms));}
 function waLink(){var msg="senile izole 1 saat \u2014 var\u0131m \u263A\uFE0F\nG\u00FCn: "+selDay+"\nSaat: "+selTime;return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg);}
 function spawnOne(){var b=BUB[Math.floor(Math.random()*BUB.length)];var el=document.createElement('div');el.className='bub '+b.s;el.textContent=b.t;var dur=3200+Math.random()*1400;el.style.bottom='-40px';el.style[b.s==='o'?'left':'right']=(2+Math.random()*8)+'%';el.style.animation='rise '+dur+'ms linear forwards';el.addEventListener('animationend',function(){el.remove();});stream.appendChild(el);}
-function send(){if(!selDay||!selTime){document.getElementById('err').textContent='Gün ve saat seç.';return;}
+function send(){selDay=fmtDay(gunI.value);selTime=saatI.value;if(!gunI.value||!saatI.value){document.getElementById('err').textContent='Lütfen gün ve saat seç.';return;}
   timers.forEach(clearTimeout);timers=[];stream.innerHTML='';[fh,fd,b3,bl].forEach(function(e){e.classList.remove('show');});acts.classList.remove('show');heart.classList.remove('show');
   fd.textContent=selDay+'  \u00B7  '+selTime; wa.href=waLink(); ov.classList.add('on');
   if(reduce){[fh,fd,b3,bl].forEach(function(e){e.classList.add('show');});heart.classList.add('show');acts.classList.add('show');return;}
