@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>senile izole 1 saat.</title>
+<title>izole 1 saat · sen ve ben</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Pixelify+Sans:wght@400;600;700&family=VT323&display=swap">
 <style>
 :root{--ink:#16120f;--paper:#f6efdc;--gold:#f3c94b;--muted:#b9b1c8;--panel:#2f2838;--red:#e23b4a}
@@ -76,7 +76,7 @@ h1{margin:0 0 10px;font-family:'Pixelify Sans';font-weight:700;font-size:clamp(3
 <a class="home" href="index.html" aria-label="Ana sayfa"><svg width="18" height="18" viewBox="0 0 9 9" shape-rendering="crispEdges"><rect x="4" y="0" width="1" height="1" fill="#16120f"/><rect x="3" y="1" width="3" height="1" fill="#16120f"/><rect x="2" y="2" width="5" height="1" fill="#16120f"/><rect x="1" y="3" width="7" height="1" fill="#16120f"/><rect x="2" y="4" width="5" height="5" fill="#16120f"/><rect x="4" y="6" width="1" height="3" fill="#f3c94b"/></svg></a>
 <div class="wrap">
   <h2>HAFTA 10</h2>
-  <h1>senile izole<br>1 saat.</h1>
+  <h1>sen ve ben<br>izole 1 saat.</h1>
   <p class="lead">gönül isterdi ki bir ömür olsun ama bu bir saatte bir denemelerimiz olacak, hadi bakalım.</p>
   <img class="stk sC" src="karakter/st1.png" alt="" aria-hidden="true">
 
@@ -136,7 +136,7 @@ var ov=document.getElementById('ov'),stream=document.getElementById('stream');
 var fh=document.getElementById('fh'),fd=document.getElementById('fd'),b3=document.getElementById('b3'),bl=document.getElementById('bl');
 var heart=document.getElementById('heart'),acts=document.getElementById('acts'),wa=document.getElementById('wa');
 var timers=[];function T(fn,ms){timers.push(setTimeout(fn,ms));}
-function waLink(){var msg="senile izole 1 saat \u2014 var\u0131m \u263A\uFE0F\nG\u00FCn: "+selDay+"\nSaat: "+selTime;return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg);}
+function waLink(){var msg="izole 1 saat · sen ve ben \u2014 var\u0131m \u263A\uFE0F\nG\u00FCn: "+selDay+"\nSaat: "+selTime;return "https://wa.me/"+NUM+"?text="+encodeURIComponent(msg);}
 function spawnOne(){var b=BUB[Math.floor(Math.random()*BUB.length)];var el=document.createElement('div');el.className='bub '+b.s;el.textContent=b.t;var dur=3200+Math.random()*1400;el.style.bottom='-40px';el.style[b.s==='o'?'left':'right']=(2+Math.random()*8)+'%';el.style.animation='rise '+dur+'ms linear forwards';el.addEventListener('animationend',function(){el.remove();});stream.appendChild(el);}
 function send(){selDay=fmtDay(gunI.value);selTime=saatI.value;if(!gunI.value||!saatI.value){document.getElementById('err').textContent='Lütfen gün ve saat seç.';return;}
   timers.forEach(clearTimeout);timers=[];stream.innerHTML='';[fh,fd,b3,bl].forEach(function(e){e.classList.remove('show');});acts.classList.remove('show');heart.classList.remove('show');
