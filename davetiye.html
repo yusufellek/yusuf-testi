@@ -149,7 +149,7 @@ function send(){selDay=fmtDay(gunI.value);selTime=saatI.value;if(!gunI.value||!s
   T(function(){bl.classList.add('show');},8200);
   T(function(){acts.classList.add('show');},9400);}
 document.getElementById('sendBtn').onclick=send;
-document.getElementById('again').onclick=send;
+document.getElementById('again').onclick=function(){location.reload();};
 </script>
 </body>
 </html>
