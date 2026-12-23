@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="tr">
+<html lang="tr" data-b="hafta3">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -311,6 +311,8 @@ a.btn{text-decoration:none;text-align:center;display:block}
 .top{padding-right:54px}
 .app > .eyebrow:first-child,.card .eyebrow{padding-right:50px}
 </style>
+<link rel="stylesheet" href="ortak.css">
+<script src="ortak.js"></script>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><filter id="boil"><feTurbulence id="tb" type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1"/><feDisplacementMap in="SourceGraphic" scale="2.4"/></filter></svg>
@@ -731,7 +733,7 @@ function setScene(name){
   const cast = document.getElementById('cast'), a = document.getElementById('poseA'), b = document.getElementById('poseB');
   const show = poseFlip ? a : b, hide = poseFlip ? b : a; poseFlip = !poseFlip;
   if(name === 'ayakta'){ a.classList.remove('on'); b.classList.remove('on'); cast.classList.remove('posed'); return; }
-  show.querySelector('img').src = name + '.png'; show.classList.add('on'); hide.classList.remove('on'); cast.classList.add('posed');
+  show.querySelector('img').src = '' + name + '.png'; show.classList.add('on'); hide.classList.remove('on'); cast.classList.add('posed');
 }
 function render(){
   viewId++;
