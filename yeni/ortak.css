@@ -1,0 +1,73 @@
+@font-face{font-family:'VT323';src:url(font/vt323-latin-ext-400-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'VT323';src:url(font/vt323-latin-400-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+@font-face{font-family:'Pixelify Sans';font-weight:400 700;src:url(font/pixelify-sans-latin-ext-wght-normal.woff2) format('woff2');unicode-range:U+0100-02BA,U+1E00-1E9F,U+20A0-20C0}
+@font-face{font-family:'Pixelify Sans';font-weight:400 700;src:url(font/pixelify-sans-latin-wght-normal.woff2) format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+2000-206F,U+20AC,U+2122}
+:root{--k:#0d0b1a;--p1:#1b1935;--p2:#2b2850;--p3:#4a4580;--gold:#ffcf5c;--gold2:#c9822b;--cream:#fff3d9}
+/* piksel köşeli düğme: her bölümde aynı his */
+html[data-b] .btn:not(.opt),html[data-b] .okbig,html[data-b] .send,html[data-b] .intro button,html[data-b] .wa,html[data-b] .again{
+ border:0!important;border-radius:0!important;margin:3px;
+ box-shadow:0 -3px 0 var(--k),0 3px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k),inset 0 -4px 0 rgba(90,40,10,.32),inset 0 3px 0 rgba(255,255,255,.45),0 8px 0 rgba(5,4,14,.45)!important;
+ transition:transform .08s steps(2),box-shadow .08s steps(2),filter .15s!important}
+html[data-b] .btn:not(.opt):active,html[data-b] .okbig:active,html[data-b] .send:active,html[data-b] .intro button:active,html[data-b] .wa:active,html[data-b] .again:active{
+ transform:translateY(5px)!important;
+ box-shadow:0 -3px 0 var(--k),0 3px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k),inset 0 4px 0 rgba(90,40,10,.32),0 3px 0 rgba(5,4,14,.45)!important}
+@media(hover:hover){html[data-b] button:hover,html[data-b] .btn:hover{filter:brightness(1.08)}}
+html[data-b] .home,html[data-b] .homeBtn{border:0!important;border-radius:0!important;box-shadow:0 -3px 0 var(--k),0 3px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k),inset 0 -3px 0 rgba(90,40,10,.35),inset 0 3px 0 rgba(255,255,255,.5)!important}
+:focus-visible{outline:3px solid #8fe3ff!important;outline-offset:5px!important}
+/* konuşma / soru kutuları: gece laciverti, çift çerçeve */
+html[data-b=hafta5] .box:not(.yb),html[data-b=hafta6] .box,html[data-b=hafta7] .box{border:0;margin:4px;background:rgba(21,19,44,.96);
+ box-shadow:0 -4px 0 var(--k),0 4px 0 var(--k),-4px 0 0 var(--k),4px 0 0 var(--k),inset 0 0 0 3px var(--p3),0 12px 0 rgba(5,4,14,.45);padding:16px}
+html[data-b] .btn.opt{border:0;margin:3px;background:var(--cream);box-shadow:0 -3px 0 var(--k),0 3px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k),inset 0 -3px 0 #d9c194;padding:8px 12px}
+html[data-b] .btn.opt:active{background:var(--gold);transform:translateY(2px)}
+html[data-b] .box textarea,html[data-b] .box input{border:0;margin:3px 0;box-shadow:inset 0 3px 0 #cdb98f,0 -3px 0 var(--k),0 3px 0 var(--k)}
+:is(html[data-b=hafta5],html[data-b=hafta6],html[data-b=hafta7],html[data-b=hafta8]) .card h1{animation:baslik .7s steps(7) both;text-shadow:0 3px 0 var(--gold2),0 6px 0 var(--k),0 0 34px rgba(255,190,80,.5)!important}
+@keyframes baslik{from{opacity:0;transform:translateY(-26px)}60%{transform:translateY(5px)}}
+html[data-b=hafta6] .warn{border:0;border-radius:0;box-shadow:inset 0 0 0 3px #a0753a,0 0 0 3px var(--k)}
+/* hafta 2: karlı pencere */
+html[data-b=hafta2] .stage{border:0;margin:4px 14px 16px;box-shadow:0 -4px 0 #2a2540,0 4px 0 #2a2540,-4px 0 0 #2a2540,4px 0 0 #2a2540,0 0 0 8px rgba(120,130,220,.12)}
+html[data-b=hafta2] body{background:radial-gradient(ellipse at 50% 0,#28305c,#0d0b1a 65%)}
+html[data-b=hafta2] .narr,html[data-b=hafta2] .typer{border:0;margin:3px;box-shadow:0 -3px 0 var(--k),0 3px 0 var(--k),-3px 0 0 var(--k),3px 0 0 var(--k)}
+/* hafta 7: tablo gibi çerçeve */
+html[data-b=hafta7] .pic{border:0;box-shadow:0 0 0 4px var(--k),0 0 0 9px #a8672a,0 0 0 12px #ffcf5c,0 0 0 16px var(--k),0 22px 0 rgba(0,0,0,.4)}
+html[data-b=hafta7] .blur{filter:blur(18px) brightness(.62) saturate(1.5)}
+html[data-b=hafta7] .card{background:linear-gradient(rgba(10,8,24,.12),rgba(10,8,24,.88) 56%);justify-content:flex-end;padding-bottom:13%}
+html[data-b=hafta7] .bar i{box-shadow:0 0 14px var(--gold)}
+/* hafta 8 */
+html[data-b=hafta8] .stage:before{background:radial-gradient(ellipse at 50% 20%,#8b4f9e,#3a1c58 60%,#1d0e33)}
+html[data-b=hafta8] .c{border:0;margin:4px;box-shadow:0 -4px 0 var(--k),0 4px 0 var(--k),-4px 0 0 var(--k),4px 0 0 var(--k),inset 0 0 0 4px rgba(255,255,255,.4),0 11px 0 rgba(10,4,24,.5)}
+html[data-b=hafta8] .c:first-of-type{animation:solgel .4s steps(6)}html[data-b=hafta8] .c:last-of-type{animation:saggel .4s steps(6)}
+@keyframes solgel{from{transform:translateX(-105%)}}@keyframes saggel{from{transform:translateX(105%)}}
+html[data-b=hafta8] .c.win{box-shadow:0 0 0 5px var(--gold),0 0 50px 8px rgba(255,207,92,.7)}
+html[data-b=hafta8] .vs{border:0;border-radius:0;width:58px;height:58px;box-shadow:0 -4px 0 var(--k),0 4px 0 var(--k),-4px 0 0 var(--k),4px 0 0 var(--k),inset 0 -5px 0 #d28a2f;animation:vur 1s steps(4) infinite}
+@keyframes vur{50%{transform:translate(-50%,-50%) scale(1.1)}}
+html[data-b=hafta8] .card:not(.intro){background:radial-gradient(ellipse at 50% 12%,#6f3b86,#241040 62%)}
+/* bekleyen kapı: aralığından ışık sızan kapalı kapı */
+html[data-b=hafta5] body:not(:has(.stage))>div{background:
+ radial-gradient(ellipse 210px 46px at 50% calc(50% + 236px),rgba(255,200,100,.5),transparent),
+ linear-gradient(#ffcf5c,#ffcf5c) 50% calc(50% + 226px)/286px 5px no-repeat,
+ linear-gradient(90deg,transparent 0 6px,rgba(255,255,255,.07) 6px 10px,transparent 10px) 50% 50%/300px 450px no-repeat,
+ repeating-linear-gradient(90deg,#3a2347 0 4px,#523059 4px 56px,#442850 56px 60px) 50% 50%/300px 450px no-repeat,
+ linear-gradient(#0d0b1a,#0d0b1a) 50% 50%/316px 466px no-repeat,
+ linear-gradient(#7a4a3a,#4d2b34) 50% 50%/344px 494px no-repeat,
+ linear-gradient(#0d0b1a,#0d0b1a) 50% 50%/352px 502px no-repeat,
+ radial-gradient(ellipse at 50% 40%,#2d2458,#0d0b1a 75%)!important}
+html[data-b=hafta5] .home{z-index:40}
+/* portre: sahne ışığı + altın çerçeve */
+html[data-b=portre] .intro{background:radial-gradient(ellipse 60% 44% at 50% 34%,#a2587c,#4a2450 48%,#160d26 85%)}
+html[data-b=portre] .intro img{image-rendering:auto;height:min(38vh,310px);filter:drop-shadow(0 0 22px rgba(255,190,170,.4))}
+html[data-b=portre] body{background:radial-gradient(ellipse at 50% 30%,#5c2c54,#160d26 75%)}
+html[data-b=portre] .frame{border:0;margin-top:14px;box-shadow:0 0 0 5px var(--k),0 0 0 13px #a8672a,0 0 0 17px #ffcf5c,0 0 0 22px var(--k),0 26px 60px rgba(0,0,0,.6);width:min(calc(100% - 44px),400px)}
+/* beraat: sinema */
+html[data-b=beraat] body{background:radial-gradient(ellipse at 50% 34%,#6b2130,#1a0a18 72%);justify-content:center;min-height:100vh;min-height:100svh}
+html[data-b=beraat] .frame{border:0;width:min(calc(100% - 20px),820px);position:relative;box-shadow:0 0 0 5px var(--k),0 0 0 10px #ffcf5c,0 0 0 15px var(--k),0 0 90px rgba(255,190,110,.35)}
+html[data-b=beraat] .intro{background:none;transition:opacity .5s .1s}
+html[data-b=beraat] .intro:before,html[data-b=beraat] .intro:after{content:'';position:absolute;top:0;bottom:0;width:51%;z-index:-1;transition:transform 1.7s steps(26);background:linear-gradient(rgba(20,4,14,.2),rgba(20,4,14,.75)),repeating-linear-gradient(90deg,#6e1626 0 12px,#8e2032 12px 24px,#b12c3e 24px 33px,#8e2032 33px 42px,#561020 42px 51px)}
+html[data-b=beraat] .intro:before{left:0;box-shadow:inset -26px 0 0 #4a0d1b,0 0 0 4px var(--k)}html[data-b=beraat] .intro:after{right:0;box-shadow:inset 26px 0 0 #4a0d1b,0 0 0 4px var(--k)}
+html[data-b=beraat] .intro.gone{opacity:1}
+html[data-b=beraat] .intro.gone>*{opacity:0;transition:opacity .3s}
+html[data-b=beraat] .intro.gone:before{transform:translateX(-102%)}html[data-b=beraat] .intro.gone:after{transform:translateX(102%)}
+html[data-b=beraat] .intro>*{text-shadow:0 2px 0 var(--k),0 0 14px #1a0a18}html[data-b=beraat] .intro button{text-shadow:none!important}
+#efekt{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;image-rendering:pixelated;z-index:19;transition:opacity .6s}
+html[data-b=portre] #efekt,html[data-b=beraat] #efekt{z-index:21}
+#gecis{position:fixed;inset:0;width:100%;height:100%;z-index:9999;pointer-events:none;image-rendering:pixelated}
+@media(prefers-reduced-motion:reduce){html[data-b] *{animation-duration:.01s!important}}
